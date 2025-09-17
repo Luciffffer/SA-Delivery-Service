@@ -1,4 +1,7 @@
-package be.kdg.sa.deliveryservice.domain.payout;
+package be.kdg.sa.deliveryservice.domain.payout.strategy;
+
+import be.kdg.sa.deliveryservice.domain.payout.Money;
+import be.kdg.sa.deliveryservice.domain.payout.strategy.PayoutStrategy;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -11,10 +14,10 @@ public class StandardPayoutStrategy implements PayoutStrategy {
     private static final int MAXUTES_BILLABLE = 30;
 
     @Override
-    public Money calculate(Duration duration) {
-        long minutes = duration.toMinutes();
+    public Money calculate(PayoutContext context) {
+        long minutes = context.duration().toMinutes();
         // Round up to nearest minute
-        if (duration.getSeconds() % 60 > 0) minutes++;
+        if (context.duration().getSeconds() % 60 > 0) minutes++;
 
         // Apply min/max bounds
         long billableMinutes = Math.max(MINUTES_BILLABLE, Math.min(minutes, MAXUTES_BILLABLE));
