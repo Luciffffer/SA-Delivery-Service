@@ -58,6 +58,5 @@ public class DeliveryAssignment {
     public void cancel(Instant when) { state.cancel(this, when); }
     public void markReadyForPickup(Instant when) { state.markReadyForPickup(this, when); }
     public void markPickedUp(Instant when) { state.markPickedUp(this, when); }
-
     public void markDelivered(Instant when) { state.markDelivered(this, when); }
 }
