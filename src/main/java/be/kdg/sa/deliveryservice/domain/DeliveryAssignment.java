@@ -11,14 +11,14 @@ public class DeliveryAssignment {
 
     private long id;
 
-    private long courierId;
-    private long orderId;
+    private final long courierId;
+    private final long orderId;
 
     private final Address pickupAddress;
     private final Address deliveryAddress;
 
     private AssignmentState state;
-    private Instant claimedAt;
+    private final Instant claimedAt;
     private Instant readyForPickUpAt;
     private Instant pickedUpAt;
     private Instant deliveredAt;
