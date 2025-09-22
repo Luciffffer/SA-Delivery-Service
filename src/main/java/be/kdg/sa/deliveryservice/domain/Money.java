@@ -1,18 +1,18 @@
-package be.kdg.sa.deliveryservice.domain.payout;
+package be.kdg.sa.deliveryservice.domain;
+
+import org.jmolecules.ddd.annotation.ValueObject;
 
 import java.math.BigDecimal;
 
-public final class Money {
+@ValueObject
+public record Money(BigDecimal amount) {
 
     public static final Money ZERO = new Money(BigDecimal.ZERO);
 
-    private final BigDecimal amount;
-
-    public Money(BigDecimal amount) {
-        if (amount.signum() <0) {
+    public Money {
+        if (amount.signum() < 0) {
             throw new IllegalArgumentException("Amount must be non-negative");
         }
-        this.amount = amount;
     }
 
     public Money add(Money other) {

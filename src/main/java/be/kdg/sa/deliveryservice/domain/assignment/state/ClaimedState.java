@@ -1,6 +1,6 @@
-package be.kdg.sa.deliveryservice.domain.state;
+package be.kdg.sa.deliveryservice.domain.assignment.state;
 
-import be.kdg.sa.deliveryservice.domain.DeliveryAssignment;
+import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
 
 import java.time.Instant;
 
@@ -9,23 +9,23 @@ public class ClaimedState implements AssignmentState {
     public String name() { return "CLAIMED"; }
 
     @Override
-    public void cancel(DeliveryAssignment ctx, Instant when) {
+    public void cancel(Assignment ctx, Instant when) {
         ctx.setState(new CancelledState(), when);
     }
 
     @Override
-    public void markReadyForPickup(DeliveryAssignment ctx, Instant when) {
+    public void markReadyForPickup(Assignment ctx, Instant when) {
         ctx.setReadyForPickUpAt(when);
         ctx.setState(new ReadyForPickUpState(), when);
     }
 
     @Override
-    public void markPickedUp(DeliveryAssignment ctx, Instant when) {
+    public void markPickedUp(Assignment ctx, Instant when) {
         throw new IllegalStateException("Cannot pick up before ready");
     }
 
     @Override
-    public void markDelivered(DeliveryAssignment ctx, Instant when) {
+    public void markDelivered(Assignment ctx, Instant when) {
         throw new IllegalStateException("Cannot deliver before ready");
     }
 }

@@ -1,12 +1,10 @@
 package be.kdg.sa.deliveryservice.domain.payout.strategy;
 
-import be.kdg.sa.deliveryservice.domain.payout.Money;
-import be.kdg.sa.deliveryservice.domain.payout.strategy.PayoutStrategy;
+import be.kdg.sa.deliveryservice.domain.Money;
 
 import java.math.BigDecimal;
-import java.time.Duration;
 
-public class StandardPayoutStrategy implements PayoutStrategy {
+public class StandardPayoutPolicy implements PayoutPolicy {
 
     private static final Money BASE_FEE = new Money(BigDecimal.valueOf(3.0));
     private static final Money RATE_PER_MINUTE = new Money(BigDecimal.valueOf(0.3));

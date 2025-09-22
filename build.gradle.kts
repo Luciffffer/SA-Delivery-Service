@@ -33,6 +33,8 @@ dependencies {
 	annotationProcessor("org.projectlombok:lombok")
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+	implementation("org.jmolecules.integrations:jmolecules-starter-ddd:0.29.0")
+	testImplementation("org.jmolecules.integrations:jmolecules-starter-test:0.29.0")
 }
 
 tasks.withType<Test> {
