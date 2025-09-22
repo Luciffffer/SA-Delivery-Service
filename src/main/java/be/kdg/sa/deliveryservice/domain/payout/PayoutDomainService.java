@@ -28,7 +28,7 @@ public class PayoutDomainService {
 
         return new Payout(
                 assignment.getId(),
-                assignment.getCourier().getId(),
+                assignment.getCourierId(),
                 assignment.getDeliveredAt(),
                 amount
         );
