@@ -1,9 +1,14 @@
-package be.kdg.sa.deliveryservice.domain;
+package be.kdg.sa.deliveryservice.domain.order;
+
+import be.kdg.sa.deliveryservice.domain.Address;
+import be.kdg.sa.deliveryservice.domain.AvailableOrderDto;
+import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Component
 public class AvailableOrdersProjection {
     private final Map<Long, AvailableOrderDto> available = new HashMap<>();
 

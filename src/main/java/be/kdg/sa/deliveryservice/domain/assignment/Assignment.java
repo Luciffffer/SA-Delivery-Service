@@ -1,18 +1,22 @@
-package be.kdg.sa.deliveryservice.domain;
+package be.kdg.sa.deliveryservice.domain.assignment;
 
-import be.kdg.sa.deliveryservice.domain.state.AssignmentState;
-import be.kdg.sa.deliveryservice.domain.state.ClaimedState;
+import be.kdg.sa.deliveryservice.domain.Address;
+import be.kdg.sa.deliveryservice.domain.order.OrderId;
+import be.kdg.sa.deliveryservice.domain.assignment.state.AssignmentState;
+import be.kdg.sa.deliveryservice.domain.assignment.state.ClaimedState;
 import lombok.Getter;
+import org.jmolecules.ddd.annotation.AggregateRoot;
 
 import java.time.Instant;
 
 @Getter
-public class DeliveryAssignment {
+@AggregateRoot
+public class Assignment {
 
-    private long id;
+    private AssignmentId id;
 
-    private final long courierId;
-    private final long orderId;
+    private final Courier courier;
+    private final OrderId orderId;
 
     private final Address pickupAddress;
     private final Address deliveryAddress;
@@ -23,29 +27,28 @@ public class DeliveryAssignment {
     private Instant pickedUpAt;
     private Instant deliveredAt;
 
-    public static DeliveryAssignment claim(
-            long orderId,
-            long courierId,
-            Address pickup,
-            Address dropOff,
-            Instant claimedAt
-    ) {
-        return new DeliveryAssignment(orderId, courierId, pickup, dropOff, claimedAt);
-    }
-
-    private DeliveryAssignment(
-            long orderId,
-            long courierId,
+    private Assignment(
+            OrderId orderId,
+            Courier courier,
             Address pickup,
             Address dropOff,
             Instant claimedAt
     ) {
         this.orderId = orderId;
-        this.courierId = courierId;
+        this.courier = courier;
         this.pickupAddress = pickup;
         this.deliveryAddress = dropOff;
         this.claimedAt = claimedAt;
         this.state = new ClaimedState();
+    }
+
+    public static Assignment claim(
+            OrderId orderId,
+            Courier courier,
+            Address pickup,
+            Address dropOff
+    ) {
+        return new Assignment(orderId, courier, pickup, dropOff, Instant.now());
     }
 
     // Setters for State pattern
@@ -59,4 +62,10 @@ public class DeliveryAssignment {
     public void markReadyForPickup(Instant when) { state.markReadyForPickup(this, when); }
     public void markPickedUp(Instant when) { state.markPickedUp(this, when); }
     public void markDelivered(Instant when) { state.markDelivered(this, when); }
+
+    // Getters
+
+    public CourierId getCourierId() {
+        return courier.getId();
+    }
 }

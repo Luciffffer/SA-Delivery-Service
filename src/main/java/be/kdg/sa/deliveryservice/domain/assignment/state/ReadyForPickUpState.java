@@ -1,6 +1,6 @@
-package be.kdg.sa.deliveryservice.domain.state;
+package be.kdg.sa.deliveryservice.domain.assignment.state;
 
-import be.kdg.sa.deliveryservice.domain.DeliveryAssignment;
+import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
 
 import java.time.Instant;
 
@@ -9,23 +9,23 @@ public class ReadyForPickUpState implements AssignmentState {
     public String name() { return "READY_FOR_PICKUP"; }
 
     @Override
-    public void cancel(DeliveryAssignment ctx, Instant when) {
+    public void cancel(Assignment ctx, Instant when) {
         throw new IllegalStateException("Cannot cancel after ready");
     }
 
     @Override
-    public void markReadyForPickup(DeliveryAssignment ctx, Instant when) {
+    public void markReadyForPickup(Assignment ctx, Instant when) {
         // idempotent
     }
 
     @Override
-    public void markPickedUp(DeliveryAssignment ctx, Instant when) {
+    public void markPickedUp(Assignment ctx, Instant when) {
         ctx.setPickedUpAt(when);
         ctx.setState(new PickedUpState(), when);
     }
 
     @Override
-    public void markDelivered(DeliveryAssignment ctx, Instant when) {
+    public void markDelivered(Assignment ctx, Instant when) {
         // soms direct deliveren zonder pickedUp
         ctx.setDeliveredAt(when);
         ctx.setState(new DeliveredState(), when);

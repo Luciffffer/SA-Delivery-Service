@@ -1,12 +1,13 @@
-package be.kdg.sa.deliveryservice.domain;
+package be.kdg.sa.deliveryservice.domain.assignment;
 
 import lombok.Getter;
+import org.jmolecules.ddd.annotation.Entity;
 
-import java.util.Optional;
-
+@Entity
+@Getter
 public class Courier {
 
-    private long id;
+    private CourierId id;
 
     private String name;
 
