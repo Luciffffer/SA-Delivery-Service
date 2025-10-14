@@ -12,7 +12,7 @@ public interface AssignmentState {
     String name();
 
     void claim(Assignment ctx, CourierId courierId);
-    void cancel(Assignment ctx, Instant when);
+    void cancel(Assignment ctx);
     void markPickedUp(Assignment ctx, Instant when);
     void markDelivered(Assignment ctx, Instant when);
 }

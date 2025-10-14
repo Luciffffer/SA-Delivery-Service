@@ -11,7 +11,7 @@ public class DeliveredState implements AssignmentState {
     public String name() { return "DELIVERED"; }
 
     @Override
-    public void cancel(Assignment ctx, Instant when) {
+    public void cancel(Assignment ctx) {
         throw new IllegalStateException("Cannot cancel after delivery");
     }
 

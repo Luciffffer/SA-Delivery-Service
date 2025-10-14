@@ -12,7 +12,7 @@ public class OpenState implements AssignmentState {
     public String name() { return "OPEN"; }
 
     @Override
-    public void cancel(Assignment ctx, Instant when) {
+    public void cancel(Assignment ctx) {
         throw new IllegalStateException("Cannot cancel an open assignment");
     }
 
@@ -30,6 +30,7 @@ public class OpenState implements AssignmentState {
     public void claim(Assignment ctx, CourierId courierId) {
         ctx.setCourierId(courierId);
         ctx.setClaimedAt(Instant.now());
+        ctx.setState(new ClaimedState());
     }
 
 }

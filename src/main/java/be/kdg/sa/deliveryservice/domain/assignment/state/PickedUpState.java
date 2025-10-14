@@ -11,7 +11,7 @@ public class PickedUpState implements AssignmentState {
     public String name() { return "PICKED_UP"; }
 
     @Override
-    public void cancel(Assignment ctx, Instant when) {
+    public void cancel(Assignment ctx) {
         throw new IllegalStateException("Cannot cancel after pickup");
     }
 

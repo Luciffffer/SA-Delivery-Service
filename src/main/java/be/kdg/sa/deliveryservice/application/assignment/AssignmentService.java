@@ -7,6 +7,7 @@ import be.kdg.sa.deliveryservice.domain.assignment.CourierId;
 import be.kdg.sa.deliveryservice.domain.exceptions.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.expression.spel.ast.Assign;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +34,7 @@ public class AssignmentService {
 
     public Assignment getActiveAssignment() {
         return assignments.findActiveAssignmentForCourier(courierId)
-                .orElseThrow(() -> new NotFoundException("No active assignment found for courier with id " + courierId));
+                .orElseThrow(() -> new NotFoundException("No active assignment found for courier with id " + courierId.value()));
     }
 
     // Update
@@ -48,6 +49,13 @@ public class AssignmentService {
                 .orElseThrow(() -> new NotFoundException("Assignment with id " + id + " not found"));
 
         assignment.claim(courierId);
+        assignments.save(assignment);
+        return assignment;
+    }
+
+    public Assignment cancel() {
+        var assignment = getActiveAssignment();
+        assignment.cancel();
         assignments.save(assignment);
         return assignment;
     }

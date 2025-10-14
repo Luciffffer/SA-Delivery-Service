@@ -40,6 +40,12 @@ public class AssignmentRestController {
         );
     }
 
+    @PostMapping("active/cancel")
+    public ResponseEntity<Void> cancelAssignment() {
+        assignments.cancel();
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("active")
     public ResponseEntity<ClaimedAssignmentDto> getActiveAssignment() {
         return ResponseEntity.ok(

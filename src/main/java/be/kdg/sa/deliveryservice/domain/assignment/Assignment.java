@@ -81,7 +81,7 @@ public class Assignment extends be.kdg.sa.deliveryservice.domain.AggregateRoot {
     public void setClaimedAt(Instant when) { this.claimedAt = when; }
 
     // transition methods delegate to state
-    public void cancel(Instant when) { state.cancel(this, when); }
+    public void cancel() { state.cancel(this); }
     public void markPickedUp(Instant when) { state.markPickedUp(this, when); }
     public void markDelivered(Instant when) { state.markDelivered(this, when); }
     public void claim(CourierId courierId) { state.claim(this, courierId); }

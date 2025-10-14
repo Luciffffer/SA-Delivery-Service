@@ -11,9 +11,10 @@ public class ClaimedState implements AssignmentState {
     public String name() { return "CLAIMED"; }
 
     @Override
-    public void cancel(Assignment ctx, Instant when) {
+    public void cancel(Assignment ctx) {
         ctx.setCourierId(null);
         ctx.setClaimedAt(null);
+        ctx.setState(new OpenState());
     }
 
     @Override
