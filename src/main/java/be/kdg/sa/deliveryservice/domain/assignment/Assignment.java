@@ -25,6 +25,7 @@ public class Assignment extends be.kdg.sa.deliveryservice.domain.AggregateRoot {
 
     private AssignmentState state;
     private Instant claimedAt;
+    private Instant preparingAt;
     private Instant readyForPickUpAt;
     private Instant pickedUpAt;
     private Instant deliveredAt;
@@ -53,6 +54,7 @@ public class Assignment extends be.kdg.sa.deliveryservice.domain.AggregateRoot {
             CourierId courierId,
             AssignmentState state,
             Instant claimedAt,
+            Instant preparingAt,
             Instant readyForPickUpAt,
             Instant pickedUpAt,
             Instant deliveredAt
@@ -65,6 +67,7 @@ public class Assignment extends be.kdg.sa.deliveryservice.domain.AggregateRoot {
         this.courierId = courierId;
         this.state = state;
         this.claimedAt = claimedAt;
+        this.preparingAt = preparingAt;
         this.readyForPickUpAt = readyForPickUpAt;
         this.pickedUpAt = pickedUpAt;
         this.deliveredAt = deliveredAt;
@@ -81,13 +84,22 @@ public class Assignment extends be.kdg.sa.deliveryservice.domain.AggregateRoot {
     public void cancel(Instant when) { state.cancel(this, when); }
     public void markPickedUp(Instant when) { state.markPickedUp(this, when); }
     public void markDelivered(Instant when) { state.markDelivered(this, when); }
-    public void claim(CourierId courierId, Instant when) { state.claim(this, when, courierId); }
+    public void claim(CourierId courierId) { state.claim(this, courierId); }
 
-    // General setters
+    // General updaters
 
     // Not part of state pattern as these can be set in multiple states
     // (e.g., an unclaimed order can be marked ready for pickup)
-    public void markReadyForPickup(Instant when) { this.readyForPickUpAt = when; }
+    public void markReadyForPickup() {
+        if (this.preparingAt == null) {
+            this.preparingAt = Instant.now();
+        }
+        this.readyForPickUpAt = Instant.now();
+    }
+
+    public void markPreparing() {
+        this.preparingAt = Instant.now();
+    }
 
     // Getters
 
@@ -100,6 +112,8 @@ public class Assignment extends be.kdg.sa.deliveryservice.domain.AggregateRoot {
     }
 
     public Instant getClaimedAt() { return claimedAt; }
+
+    public Instant getPreparingAt() { return preparingAt; }
 
     public Instant getReadyForPickUpAt() { return readyForPickUpAt; }
 

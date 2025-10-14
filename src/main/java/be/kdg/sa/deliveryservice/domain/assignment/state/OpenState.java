@@ -27,9 +27,9 @@ public class OpenState implements AssignmentState {
     }
 
     @Override
-    public void claim(Assignment ctx, Instant when, CourierId courierId) {
+    public void claim(Assignment ctx, CourierId courierId) {
         ctx.setCourierId(courierId);
-        ctx.setClaimedAt(when);
+        ctx.setClaimedAt(Instant.now());
     }
 
 }

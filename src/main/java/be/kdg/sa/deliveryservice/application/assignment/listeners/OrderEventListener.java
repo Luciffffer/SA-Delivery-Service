@@ -3,6 +3,8 @@ package be.kdg.sa.deliveryservice.application.assignment.listeners;
 import be.kdg.sa.deliveryservice.application.OrderServiceFacade;
 import be.kdg.sa.deliveryservice.application.assignment.AssignmentService;
 import be.kdg.sa.deliveryservice.application.assignment.listeners.contracts.OrderAcceptedApplicationEvent;
+import be.kdg.sa.deliveryservice.application.assignment.listeners.contracts.OrderPreparingEvent;
+import be.kdg.sa.deliveryservice.application.assignment.listeners.contracts.OrderReadyForPickupEvent;
 import be.kdg.sa.deliveryservice.domain.Address;
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
@@ -61,6 +63,28 @@ public class OrderEventListener {
         );
 
         // Save the assignment
+        assignments.save(assignment);
+    }
+
+    @RabbitListener(queues = RabbitMQTopology.DELIVERY_RESTAURANT_ORDER_PREPARING_QUEUE)
+    void onOrderPreparing(OrderPreparingEvent orderPreparingEvent) {
+        log.info("Order Preparing Event received in Delivery Service: {}", orderPreparingEvent);
+
+        var assignment = assignments.findById(new AssignmentId(orderPreparingEvent.orderId()))
+                .orElseThrow(() -> new IllegalStateException("Assignment with id " + orderPreparingEvent.orderId() + " not found"));
+
+        assignment.markPreparing();
+        assignments.save(assignment);
+    }
+
+    @RabbitListener(queues = RabbitMQTopology.DELIVERY_RESTAURANT_ORDER_READY_FOR_PICKUP_QUEUE)
+    void onOrderReadyForPickup(OrderReadyForPickupEvent orderReadyForPickupEvent) {
+        log.info("Order Ready For Pickup Event received in Delivery Service: {}", orderReadyForPickupEvent);
+
+        var assignment = assignments.findById(new AssignmentId(orderReadyForPickupEvent.orderId()))
+                .orElseThrow(() -> new IllegalStateException("Assignment with id " + orderReadyForPickupEvent.orderId() + " not found"));
+
+        assignment.markReadyForPickup();
         assignments.save(assignment);
     }
 

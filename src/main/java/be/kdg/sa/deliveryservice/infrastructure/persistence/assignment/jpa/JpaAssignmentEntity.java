@@ -51,6 +51,9 @@ public class JpaAssignmentEntity {
     @Column(name = "claimed_at")
     private Instant claimedAt;
 
+    @Column(name = "preparing_at")
+    private Instant preparingAt;
+
     @Column(name = "ready_for_pickup_at")
     private Instant readyForPickupAt;
 
@@ -72,6 +75,7 @@ public class JpaAssignmentEntity {
             UUID courierId,
             String state,
             Instant claimedAt,
+            Instant preparingAt,
             Instant readyForPickupAt,
             Instant pickedUpAt,
             Instant deliveredAt
@@ -84,6 +88,7 @@ public class JpaAssignmentEntity {
         this.courierId = courierId;
         this.state = state;
         this.claimedAt = claimedAt;
+        this.preparingAt = preparingAt;
         this.readyForPickupAt = readyForPickupAt;
         this.pickedUpAt = pickedUpAt;
         this.deliveredAt = deliveredAt;
@@ -101,6 +106,7 @@ public class JpaAssignmentEntity {
                 assignment.getCourierId() != null ? assignment.getCourierId().value() : null,
                 assignment.getState(),
                 assignment.getClaimedAt(),
+                assignment.getPreparingAt(),
                 assignment.getReadyForPickUpAt(),
                 assignment.getPickedUpAt(),
                 assignment.getDeliveredAt()
@@ -117,6 +123,7 @@ public class JpaAssignmentEntity {
                 courierId != null ? new CourierId(courierId) : null,
                 AssignmentStateFactory.fromString(state),
                 claimedAt,
+                preparingAt,
                 readyForPickupAt,
                 pickedUpAt,
                 deliveredAt

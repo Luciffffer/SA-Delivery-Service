@@ -26,7 +26,7 @@ public class DeliveredState implements AssignmentState {
     }
 
     @Override
-    public void claim(Assignment ctx, Instant when, CourierId courierId) {
+    public void claim(Assignment ctx, CourierId courierId) {
         throw new IllegalStateException("Cannot claim already assigned order");
     }
 }

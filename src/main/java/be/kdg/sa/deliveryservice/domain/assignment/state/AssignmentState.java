@@ -11,7 +11,7 @@ import java.time.Instant;
 public interface AssignmentState {
     String name();
 
-    void claim(Assignment ctx, Instant when, CourierId courierId);
+    void claim(Assignment ctx, CourierId courierId);
     void cancel(Assignment ctx, Instant when);
     void markPickedUp(Assignment ctx, Instant when);
     void markDelivered(Assignment ctx, Instant when);

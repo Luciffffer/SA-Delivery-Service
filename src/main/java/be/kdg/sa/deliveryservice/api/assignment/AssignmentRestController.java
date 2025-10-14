@@ -1,13 +1,14 @@
 package be.kdg.sa.deliveryservice.api.assignment;
 
+import be.kdg.sa.deliveryservice.api.assignment.dto.ClaimedAssignmentDto;
 import be.kdg.sa.deliveryservice.api.assignment.dto.OpenAssignmentDto;
 import be.kdg.sa.deliveryservice.application.assignment.AssignmentService;
+import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/assignments")
@@ -25,6 +26,26 @@ public class AssignmentRestController {
                 assignments.getAllOpenAssignments().stream()
                         .map(OpenAssignmentDto::from)
                         .toList()
+        );
+    }
+
+    @PostMapping("{id}/claim")
+    public ResponseEntity<ClaimedAssignmentDto> claimAssignment(
+            @PathVariable("id") final UUID id
+    ) {
+        return ResponseEntity.ok(
+                ClaimedAssignmentDto.from(
+                        assignments.claim(new AssignmentId(id))
+                )
+        );
+    }
+
+    @GetMapping("active")
+    public ResponseEntity<ClaimedAssignmentDto> getActiveAssignment() {
+        return ResponseEntity.ok(
+                ClaimedAssignmentDto.from(
+                        assignments.getActiveAssignment()
+                )
         );
     }
 
