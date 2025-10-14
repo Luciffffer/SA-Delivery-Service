@@ -13,6 +13,6 @@ public interface AssignmentState {
 
     void claim(Assignment ctx, CourierId courierId);
     void cancel(Assignment ctx);
-    void markPickedUp(Assignment ctx, Instant when);
-    void markDelivered(Assignment ctx, Instant when);
+    void pickUpOrder(Assignment ctx);
+    void deliverOrder(Assignment ctx);
 }

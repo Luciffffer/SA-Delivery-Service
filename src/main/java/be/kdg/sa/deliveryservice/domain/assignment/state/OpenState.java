@@ -17,12 +17,12 @@ public class OpenState implements AssignmentState {
     }
 
     @Override
-    public void markPickedUp(Assignment ctx, Instant when) {
+    public void pickUpOrder(Assignment ctx) {
         throw new IllegalStateException("Cannot pick up an open assignment");
     }
 
     @Override
-    public void markDelivered(Assignment ctx, Instant when) {
+    public void deliverOrder(Assignment ctx) {
         throw new IllegalStateException("Cannot deliver an open assignment");
     }
 

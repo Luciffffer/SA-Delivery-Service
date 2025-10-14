@@ -1,5 +1,6 @@
 package be.kdg.sa.deliveryservice.application.assignment;
 
+import be.kdg.sa.deliveryservice.domain.DomainEventPublisher;
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentRepository;
@@ -19,11 +20,17 @@ import java.util.UUID;
 public class AssignmentService {
 
     private final AssignmentRepository assignments;
+    private final DomainEventPublisher domainEventPublisher;
     private final static Logger logger = LoggerFactory.getLogger(AssignmentService.class);
+
     private final static CourierId courierId = new CourierId(UUID.randomUUID()); // TODO: replace
 
-    public AssignmentService(AssignmentRepository assignments) {
+    public AssignmentService(
+            AssignmentRepository assignments,
+            DomainEventPublisher domainEventPublisher
+    ) {
         this.assignments = assignments;
+        this.domainEventPublisher = domainEventPublisher;
     }
 
     // Get
@@ -57,6 +64,22 @@ public class AssignmentService {
         var assignment = getActiveAssignment();
         assignment.cancel();
         assignments.save(assignment);
+        return assignment;
+    }
+
+    public Assignment pickup() {
+        var assignment = getActiveAssignment();
+        assignment.pickUpOrder();
+        assignments.save(assignment);
+        domainEventPublisher.publishEvents(assignment);
+        return assignment;
+    }
+
+    public Assignment deliver() {
+        var assignment = getActiveAssignment();
+        assignment.deliverOrder();
+        assignments.save(assignment);
+        domainEventPublisher.publishEvents(assignment);
         return assignment;
     }
 

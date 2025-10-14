@@ -1,6 +1,8 @@
 package be.kdg.sa.deliveryservice.domain.assignment;
 
 import be.kdg.sa.deliveryservice.domain.Address;
+import be.kdg.sa.deliveryservice.domain.assignment.events.OrderDeliveredEvent;
+import be.kdg.sa.deliveryservice.domain.assignment.events.OrderPickedUpEvent;
 import be.kdg.sa.deliveryservice.domain.assignment.state.AssignmentState;
 import be.kdg.sa.deliveryservice.domain.assignment.state.OpenState;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -82,8 +84,14 @@ public class Assignment extends be.kdg.sa.deliveryservice.domain.AggregateRoot {
 
     // transition methods delegate to state
     public void cancel() { state.cancel(this); }
-    public void markPickedUp(Instant when) { state.markPickedUp(this, when); }
-    public void markDelivered(Instant when) { state.markDelivered(this, when); }
+    public void pickUpOrder() {
+        state.pickUpOrder(this);
+        addDomainEvent(new OrderPickedUpEvent(this.orderId.value()));
+    }
+    public void deliverOrder() {
+        state.deliverOrder(this);
+        addDomainEvent(new OrderDeliveredEvent(this.orderId.value()));
+    }
     public void claim(CourierId courierId) { state.claim(this, courierId); }
 
     // General updaters

@@ -16,13 +16,13 @@ public class PickedUpState implements AssignmentState {
     }
 
     @Override
-    public void markPickedUp(Assignment ctx, Instant when) {
+    public void pickUpOrder(Assignment ctx) {
         // already picked up
     }
 
     @Override
-    public void markDelivered(Assignment ctx, Instant when) {
-        ctx.setDeliveredAt(when);
+    public void deliverOrder(Assignment ctx) {
+        ctx.setDeliveredAt(Instant.now());
         ctx.setState(new DeliveredState());
     }
 
