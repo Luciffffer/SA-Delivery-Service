@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: delivery-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5443/postgres?currentSchema=delivery
+    username: user
+    password: password
+
+  jpa:
+    hibernate:
+      ddl-auto: create
+    open-in-view: false
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: user
+    password: password
+
+  jackson:
+    mapper:
+      accept-case-insensitive-enums: true
+
+server:
+  port: 8082
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      orderService:
+        register-health-indicator: true
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        minimum-number-of-calls: 5
+  retry:
+    instances:
+      orderService:
+        max-attempts: 3
+        wait-duration: 500ms
+
+order-service:
+    url: http://localhost:8080

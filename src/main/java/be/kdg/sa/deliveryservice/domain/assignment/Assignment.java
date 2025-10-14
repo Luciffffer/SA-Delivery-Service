@@ -1,71 +1,129 @@
 package be.kdg.sa.deliveryservice.domain.assignment;
 
 import be.kdg.sa.deliveryservice.domain.Address;
-import be.kdg.sa.deliveryservice.domain.order.OrderId;
 import be.kdg.sa.deliveryservice.domain.assignment.state.AssignmentState;
-import be.kdg.sa.deliveryservice.domain.assignment.state.ClaimedState;
-import lombok.Getter;
+import be.kdg.sa.deliveryservice.domain.assignment.state.OpenState;
 import org.jmolecules.ddd.annotation.AggregateRoot;
+import org.jmolecules.ddd.annotation.Identity;
 
 import java.time.Instant;
 
-@Getter
+// Assignment is this service's equivalent of an Order
+
 @AggregateRoot
-public class Assignment {
+public class Assignment extends be.kdg.sa.deliveryservice.domain.AggregateRoot {
 
-    private AssignmentId id;
+    @Identity
+    private final AssignmentId orderId;
 
-    private final Courier courier;
-    private final OrderId orderId;
-
+    private final String restaurantName;
     private final Address pickupAddress;
-    private final Address deliveryAddress;
+    private final String customerName;
+    private final Address dropOffAddress;
+
+    private CourierId courierId;
 
     private AssignmentState state;
-    private final Instant claimedAt;
+    private Instant claimedAt;
     private Instant readyForPickUpAt;
     private Instant pickedUpAt;
     private Instant deliveredAt;
 
-    private Assignment(
-            OrderId orderId,
-            Courier courier,
+    public Assignment(
+            AssignmentId orderId,
+            String restaurantName,
             Address pickup,
-            Address dropOff,
-            Instant claimedAt
-    ) {
-        this.orderId = orderId;
-        this.courier = courier;
-        this.pickupAddress = pickup;
-        this.deliveryAddress = dropOff;
-        this.claimedAt = claimedAt;
-        this.state = new ClaimedState();
-    }
-
-    public static Assignment claim(
-            OrderId orderId,
-            Courier courier,
-            Address pickup,
+            String customerName,
             Address dropOff
     ) {
-        return new Assignment(orderId, courier, pickup, dropOff, Instant.now());
+        this.orderId = orderId;
+        this.restaurantName = restaurantName;
+        this.pickupAddress = pickup;
+        this.customerName = customerName;
+        this.dropOffAddress = dropOff;
+        this.state = new OpenState();
+    }
+
+    public Assignment(
+            AssignmentId id,
+            String restaurantName,
+            Address pickup,
+            String customerName,
+            Address dropOff,
+            CourierId courierId,
+            AssignmentState state,
+            Instant claimedAt,
+            Instant readyForPickUpAt,
+            Instant pickedUpAt,
+            Instant deliveredAt
+    ) {
+        this.orderId = id;
+        this.restaurantName = restaurantName;
+        this.pickupAddress = pickup;
+        this.customerName = customerName;
+        this.dropOffAddress = dropOff;
+        this.courierId = courierId;
+        this.state = state;
+        this.claimedAt = claimedAt;
+        this.readyForPickUpAt = readyForPickUpAt;
+        this.pickedUpAt = pickedUpAt;
+        this.deliveredAt = deliveredAt;
     }
 
     // Setters for State pattern
-    public void setState(AssignmentState newState, Instant when) { this.state = newState; }
-    public void setReadyForPickUpAt(Instant when) { this.readyForPickUpAt = when; }
+    public void setState(AssignmentState newState) { this.state = newState; }
     public void setPickedUpAt(Instant when) { this.pickedUpAt = when; }
     public void setDeliveredAt(Instant when) { this.deliveredAt = when; }
+    public void setCourierId(CourierId courierId) { this.courierId = courierId; }
+    public void setClaimedAt(Instant when) { this.claimedAt = when; }
 
     // transition methods delegate to state
     public void cancel(Instant when) { state.cancel(this, when); }
-    public void markReadyForPickup(Instant when) { state.markReadyForPickup(this, when); }
     public void markPickedUp(Instant when) { state.markPickedUp(this, when); }
     public void markDelivered(Instant when) { state.markDelivered(this, when); }
+    public void claim(CourierId courierId, Instant when) { state.claim(this, when, courierId); }
+
+    // General setters
+
+    // Not part of state pattern as these can be set in multiple states
+    // (e.g., an unclaimed order can be marked ready for pickup)
+    public void markReadyForPickup(Instant when) { this.readyForPickUpAt = when; }
 
     // Getters
 
+    public AssignmentId getId() {
+        return orderId;
+    }
+
     public CourierId getCourierId() {
-        return courier.getId();
+        return courierId;
+    }
+
+    public Instant getClaimedAt() { return claimedAt; }
+
+    public Instant getReadyForPickUpAt() { return readyForPickUpAt; }
+
+    public Instant getPickedUpAt() { return pickedUpAt; }
+
+    public Instant getDeliveredAt() { return deliveredAt; }
+
+    public String getRestaurantName() {
+        return restaurantName;
+    }
+
+    public Address getPickupAddress() {
+        return pickupAddress;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public Address getDropOffAddress() {
+        return dropOffAddress;
+    }
+
+    public String getState() {
+        return state.name();
     }
 }
