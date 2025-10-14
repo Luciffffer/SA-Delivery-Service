@@ -16,12 +16,12 @@ public class DeliveredState implements AssignmentState {
     }
 
     @Override
-    public void markPickedUp(Assignment ctx, Instant when) {
+    public void pickUpOrder(Assignment ctx) {
         // no-op
     }
 
     @Override
-    public void markDelivered(Assignment ctx, Instant when) {
+    public void deliverOrder(Assignment ctx) {
         // already delivered
     }
 

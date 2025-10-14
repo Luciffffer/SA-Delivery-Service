@@ -1,5 +1,8 @@
 package be.kdg.sa.deliveryservice.infrastructure.messaging.publishers;
 
+import be.kdg.sa.deliveryservice.domain.assignment.events.OrderDeliveredEvent;
+import be.kdg.sa.deliveryservice.domain.assignment.events.OrderPickedUpEvent;
+import be.kdg.sa.deliveryservice.infrastructure.messaging.RabbitMQTopology;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -14,6 +17,26 @@ public class OrderEventPublisher {
 
     public OrderEventPublisher(RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
+    }
+
+    @EventListener
+    void handleOrderPickedUpEvent(OrderPickedUpEvent event) {
+        logger.info("Publishing OrderPickedUpEvent for order with id " + event.getOrderId());
+        rabbitTemplate.convertAndSend(
+                RabbitMQTopology.DELIVERY_EXCHANGE_NAME,
+                "order.picked-up",
+                event
+        );
+    }
+
+    @EventListener
+    void handleOrderDeliveredEvent(OrderDeliveredEvent event) {
+        logger.info("Publishing OrderDeliveredEvent for order with id " + event.getOrderId());
+        rabbitTemplate.convertAndSend(
+                RabbitMQTopology.DELIVERY_EXCHANGE_NAME,
+                "order.delivered",
+                event
+        );
     }
 
 }

@@ -18,8 +18,9 @@ public class ClaimedState implements AssignmentState {
     }
 
     @Override
-    public void markPickedUp(Assignment ctx, Instant when) {
-        if (ctx.getReadyForPickUpAt().isBefore(when)) {
+    public void pickUpOrder(Assignment ctx) {
+        var when = Instant.now();
+        if (ctx.getReadyForPickUpAt() != null) {
             ctx.setPickedUpAt(when);
             ctx.setState(new PickedUpState());
         } else {
@@ -28,7 +29,7 @@ public class ClaimedState implements AssignmentState {
     }
 
     @Override
-    public void markDelivered(Assignment ctx, Instant when) {
+    public void deliverOrder(Assignment ctx) {
         throw new IllegalStateException("Cannot deliver before pick up");
     }
 

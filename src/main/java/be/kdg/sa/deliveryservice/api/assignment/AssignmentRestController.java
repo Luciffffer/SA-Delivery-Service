@@ -55,4 +55,22 @@ public class AssignmentRestController {
         );
     }
 
+    @PostMapping("/active/pickup")
+    public ResponseEntity<ClaimedAssignmentDto> pickupOrder() {
+        return ResponseEntity.ok(
+                ClaimedAssignmentDto.from(
+                        assignments.pickup()
+                )
+        );
+    }
+
+    @PostMapping("/active/deliver")
+    public ResponseEntity<ClaimedAssignmentDto> deliverOrder() {
+        return ResponseEntity.ok(
+                ClaimedAssignmentDto.from(
+                        assignments.deliver()
+                )
+        );
+    }
+
 }
