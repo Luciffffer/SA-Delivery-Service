@@ -1,0 +1,63 @@
+package be.kdg.sa.deliveryservice.application.assignment;
+
+import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
+import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
+import be.kdg.sa.deliveryservice.domain.assignment.AssignmentRepository;
+import be.kdg.sa.deliveryservice.domain.assignment.CourierId;
+import be.kdg.sa.deliveryservice.domain.exceptions.NotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.expression.spel.ast.Assign;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@Transactional
+public class AssignmentService {
+
+    private final AssignmentRepository assignments;
+    private final static Logger logger = LoggerFactory.getLogger(AssignmentService.class);
+    private final static CourierId courierId = new CourierId(UUID.randomUUID()); // TODO: replace
+
+    public AssignmentService(AssignmentRepository assignments) {
+        this.assignments = assignments;
+    }
+
+    // Get
+
+    public List<Assignment> getAllOpenAssignments() {
+        return assignments.findAllOpenAssignments();
+    }
+
+    public Assignment getActiveAssignment() {
+        return assignments.findActiveAssignmentForCourier(courierId)
+                .orElseThrow(() -> new NotFoundException("No active assignment found for courier with id " + courierId.value()));
+    }
+
+    // Update
+
+    public Assignment claim(AssignmentId id) {
+        // Check if customer doesn't already have an active assignment
+        if (assignments.existsActiveAssignmentForCourier(courierId)) {
+            throw new IllegalStateException("Courier already has an active assignment");
+        }
+
+        var assignment = assignments.findById(id)
+                .orElseThrow(() -> new NotFoundException("Assignment with id " + id + " not found"));
+
+        assignment.claim(courierId);
+        assignments.save(assignment);
+        return assignment;
+    }
+
+    public Assignment cancel() {
+        var assignment = getActiveAssignment();
+        assignment.cancel();
+        assignments.save(assignment);
+        return assignment;
+    }
+
+}

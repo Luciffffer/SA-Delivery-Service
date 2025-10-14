@@ -1,4 +1,4 @@
-package be.kdg.sa.deliveryservice.filters;
+package be.kdg.sa.deliveryservice.infrastructure.filters;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

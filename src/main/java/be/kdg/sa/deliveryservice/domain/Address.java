@@ -7,6 +7,6 @@ public record Address(
         String street,
         String number,
         String postalCode,
-        String municipality,
+        String city,
         String country
 ) { }
