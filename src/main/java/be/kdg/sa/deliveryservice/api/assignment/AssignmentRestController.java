@@ -5,6 +5,7 @@ import be.kdg.sa.deliveryservice.api.assignment.dto.OpenAssignmentDto;
 import be.kdg.sa.deliveryservice.application.assignment.AssignmentService;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public class AssignmentRestController {
     }
 
     @GetMapping("/open")
+    @PreAuthorize("hasRole('driver')")
     public ResponseEntity<List<OpenAssignmentDto>> getAllOpenAssignments() {
         return ResponseEntity.ok(
                 assignments.getAllOpenAssignments().stream()
@@ -30,6 +32,7 @@ public class AssignmentRestController {
     }
 
     @PostMapping("{id}/claim")
+    @PreAuthorize("hasRole('driver')")
     public ResponseEntity<ClaimedAssignmentDto> claimAssignment(
             @PathVariable("id") final UUID id
     ) {
@@ -40,12 +43,14 @@ public class AssignmentRestController {
         );
     }
 
+    @PreAuthorize("hasRole('driver')")
     @PostMapping("active/cancel")
     public ResponseEntity<Void> cancelAssignment() {
         assignments.cancel();
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("hasRole('driver')")
     @GetMapping("active")
     public ResponseEntity<ClaimedAssignmentDto> getActiveAssignment() {
         return ResponseEntity.ok(
@@ -55,6 +60,7 @@ public class AssignmentRestController {
         );
     }
 
+    @PreAuthorize("hasRole('driver')")
     @PostMapping("/active/pickup")
     public ResponseEntity<ClaimedAssignmentDto> pickupOrder() {
         return ResponseEntity.ok(
@@ -64,6 +70,7 @@ public class AssignmentRestController {
         );
     }
 
+    @PreAuthorize("hasRole('driver')")
     @PostMapping("/active/deliver")
     public ResponseEntity<ClaimedAssignmentDto> deliverOrder() {
         return ResponseEntity.ok(

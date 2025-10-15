@@ -1,0 +1,26 @@
+POST http://localhost:8180/realms/keep-dishes-going/protocol/openid-connect/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+client_id=delivery-service&client_secret=ddPjeHw9OJDK9hKPXVYeNq5Yf4oMLsTk&username=frank&password=frank&grant_type=password&scope=openid
+
+//saving the access token
+> {%
+ client.global.set("access_token", response.body.access_token)
+%}
+
+
+### List open assignments
+
+GET http://localhost:8082/api/assignments/open
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+> {%
+    client.global.set("assignmentId", response.body.id)
+%}
+
+
+### Accept assignment
+POST http://localhost:8082/api/assignments/dd677408-97b2-4261-a23a-cb73950db569/claim
+Authorization: Bearer {{access_token}}
+Accept: application/json

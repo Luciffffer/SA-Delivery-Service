@@ -28,19 +28,23 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-amqp")
-    testImplementation("org.springframework.amqp:spring-rabbit-test")
 	developmentOnly("org.springframework.boot:spring-boot-devtools")
     runtimeOnly("org.postgresql:postgresql")
-	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 	implementation("org.jmolecules.integrations:jmolecules-starter-ddd:0.29.0")
-	testImplementation("org.jmolecules.integrations:jmolecules-starter-test:0.29.0")
     implementation("org.jspecify:jspecify:1.0.0")
     implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
     implementation("io.github.resilience4j:resilience4j-spring-boot3:2.2.0")
     implementation("org.springframework.boot:spring-boot-starter-aop")
+
+    testImplementation("org.springframework.amqp:spring-rabbit-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.jmolecules.integrations:jmolecules-starter-test:0.29.0")
+    testImplementation ("org.springframework.security:spring-security-test")
 }
 
 // Spring cloud BOM
