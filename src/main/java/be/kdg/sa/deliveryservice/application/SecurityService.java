@@ -9,11 +9,6 @@ import java.util.UUID;
 @Service
 public class SecurityService {
 
-    public String getUsername() {
-        Jwt jwt = getJwt();
-        return jwt.getClaimAsString("preferred_username");
-    }
-
     public UUID getUserId() {
         Jwt jwt = getJwt();
         return UUID.fromString(jwt.getClaimAsString("sub"));
