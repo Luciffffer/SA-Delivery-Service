@@ -43,15 +43,15 @@ public class AssignmentRestController {
         );
     }
 
-    @PreAuthorize("hasRole('driver')")
     @PostMapping("active/cancel")
+    @PreAuthorize("hasRole('driver')")
     public ResponseEntity<Void> cancelAssignment() {
         assignments.cancel();
         return ResponseEntity.noContent().build();
     }
 
-    @PreAuthorize("hasRole('driver')")
     @GetMapping("active")
+    @PreAuthorize("hasRole('driver')")
     public ResponseEntity<ClaimedAssignmentDto> getActiveAssignment() {
         return ResponseEntity.ok(
                 ClaimedAssignmentDto.from(
@@ -60,8 +60,8 @@ public class AssignmentRestController {
         );
     }
 
-    @PreAuthorize("hasRole('driver')")
     @PostMapping("/active/pickup")
+    @PreAuthorize("hasRole('driver')")
     public ResponseEntity<ClaimedAssignmentDto> pickupOrder() {
         return ResponseEntity.ok(
                 ClaimedAssignmentDto.from(
@@ -70,8 +70,8 @@ public class AssignmentRestController {
         );
     }
 
-    @PreAuthorize("hasRole('driver')")
     @PostMapping("/active/deliver")
+    @PreAuthorize("hasRole('driver')")
     public ResponseEntity<ClaimedAssignmentDto> deliverOrder() {
         return ResponseEntity.ok(
                 ClaimedAssignmentDto.from(
@@ -79,5 +79,4 @@ public class AssignmentRestController {
                 )
         );
     }
-
 }
