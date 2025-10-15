@@ -2,6 +2,14 @@ spring:
   application:
     name: delivery-service
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8180/realms/keep-dishes-going/protocol/openid-connect/certs
+          issuer-uri: http://localhost:8180/realms/keep-dishes-going
+
+
   datasource:
     url: jdbc:postgresql://localhost:5443/postgres?currentSchema=delivery
     username: user

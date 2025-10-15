@@ -1,5 +1,6 @@
 package be.kdg.sa.deliveryservice.application.assignment;
 
+import be.kdg.sa.deliveryservice.application.SecurityService;
 import be.kdg.sa.deliveryservice.domain.DomainEventPublisher;
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
@@ -8,12 +9,10 @@ import be.kdg.sa.deliveryservice.domain.assignment.CourierId;
 import be.kdg.sa.deliveryservice.domain.exceptions.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.expression.spel.ast.Assign;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.UUID;
 
 @Service
 @Transactional
@@ -21,16 +20,16 @@ public class AssignmentService {
 
     private final AssignmentRepository assignments;
     private final DomainEventPublisher domainEventPublisher;
+    private final SecurityService securityService;
     private final static Logger logger = LoggerFactory.getLogger(AssignmentService.class);
-
-    private final static CourierId courierId = new CourierId(UUID.randomUUID()); // TODO: replace
 
     public AssignmentService(
             AssignmentRepository assignments,
-            DomainEventPublisher domainEventPublisher
+            DomainEventPublisher domainEventPublisher, SecurityService securityService
     ) {
         this.assignments = assignments;
         this.domainEventPublisher = domainEventPublisher;
+        this.securityService = securityService;
     }
 
     // Get
@@ -40,6 +39,8 @@ public class AssignmentService {
     }
 
     public Assignment getActiveAssignment() {
+        CourierId courierId = new CourierId(securityService.getUserId());
+
         return assignments.findActiveAssignmentForCourier(courierId)
                 .orElseThrow(() -> new NotFoundException("No active assignment found for courier with id " + courierId.value()));
     }
@@ -47,7 +48,10 @@ public class AssignmentService {
     // Update
 
     public Assignment claim(AssignmentId id) {
-        // Check if customer doesn't already have an active assignment
+
+        CourierId courierId = new CourierId(securityService.getUserId());
+
+        // Check if courier doesn't already have an active assignment
         if (assignments.existsActiveAssignmentForCourier(courierId)) {
             throw new IllegalStateException("Courier already has an active assignment");
         }

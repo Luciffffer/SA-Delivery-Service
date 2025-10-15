@@ -5,6 +5,7 @@ import be.kdg.sa.deliveryservice.api.assignment.dto.OpenAssignmentDto;
 import be.kdg.sa.deliveryservice.application.assignment.AssignmentService;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public class AssignmentRestController {
     }
 
     @GetMapping("/open")
+    @PreAuthorize("hasRole('driver')")
     public ResponseEntity<List<OpenAssignmentDto>> getAllOpenAssignments() {
         return ResponseEntity.ok(
                 assignments.getAllOpenAssignments().stream()
@@ -30,6 +32,7 @@ public class AssignmentRestController {
     }
 
     @PostMapping("{id}/claim")
+    @PreAuthorize("hasRole('driver')")
     public ResponseEntity<ClaimedAssignmentDto> claimAssignment(
             @PathVariable("id") final UUID id
     ) {
@@ -41,12 +44,14 @@ public class AssignmentRestController {
     }
 
     @PostMapping("active/cancel")
+    @PreAuthorize("hasRole('driver')")
     public ResponseEntity<Void> cancelAssignment() {
         assignments.cancel();
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("active")
+    @PreAuthorize("hasRole('driver')")
     public ResponseEntity<ClaimedAssignmentDto> getActiveAssignment() {
         return ResponseEntity.ok(
                 ClaimedAssignmentDto.from(
@@ -56,6 +61,7 @@ public class AssignmentRestController {
     }
 
     @PostMapping("/active/pickup")
+    @PreAuthorize("hasRole('driver')")
     public ResponseEntity<ClaimedAssignmentDto> pickupOrder() {
         return ResponseEntity.ok(
                 ClaimedAssignmentDto.from(
@@ -65,6 +71,7 @@ public class AssignmentRestController {
     }
 
     @PostMapping("/active/deliver")
+    @PreAuthorize("hasRole('driver')")
     public ResponseEntity<ClaimedAssignmentDto> deliverOrder() {
         return ResponseEntity.ok(
                 ClaimedAssignmentDto.from(
@@ -72,5 +79,4 @@ public class AssignmentRestController {
                 )
         );
     }
-
 }
