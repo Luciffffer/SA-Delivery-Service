@@ -51,7 +51,7 @@ public class AssignmentService {
 
         CourierId courierId = new CourierId(securityService.getUserId());
 
-        // Check if customer doesn't already have an active assignment
+        // Check if courier doesn't already have an active assignment
         if (assignments.existsActiveAssignmentForCourier(courierId)) {
             throw new IllegalStateException("Courier already has an active assignment");
         }
