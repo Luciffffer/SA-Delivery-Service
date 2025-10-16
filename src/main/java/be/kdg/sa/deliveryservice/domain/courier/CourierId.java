@@ -1,4 +1,4 @@
-package be.kdg.sa.deliveryservice.domain.assignment;
+package be.kdg.sa.deliveryservice.domain.courier;
 
 import java.util.UUID;
 

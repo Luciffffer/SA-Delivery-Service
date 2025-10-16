@@ -2,7 +2,7 @@ package be.kdg.sa.deliveryservice.infrastructure.persistence.assignment.jpa;
 
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
-import be.kdg.sa.deliveryservice.domain.assignment.CourierId;
+import be.kdg.sa.deliveryservice.domain.courier.CourierId;
 import be.kdg.sa.deliveryservice.domain.assignment.state.AssignmentStateFactory;
 import jakarta.persistence.*;
 

@@ -2,7 +2,7 @@ package be.kdg.sa.deliveryservice.domain.payout;
 
 import be.kdg.sa.deliveryservice.domain.Money;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
-import be.kdg.sa.deliveryservice.domain.assignment.CourierId;
+import be.kdg.sa.deliveryservice.domain.courier.CourierId;
 
 import java.time.Instant;
 

@@ -1,8 +1,7 @@
 package be.kdg.sa.deliveryservice.domain.assignment.state;
 
-import be.kdg.sa.deliveryservice.domain.Address;
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
-import be.kdg.sa.deliveryservice.domain.assignment.CourierId;
+import be.kdg.sa.deliveryservice.domain.courier.CourierId;
 
 import java.time.Instant;
 

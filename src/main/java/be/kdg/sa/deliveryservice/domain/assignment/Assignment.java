@@ -5,6 +5,7 @@ import be.kdg.sa.deliveryservice.domain.assignment.events.OrderDeliveredEvent;
 import be.kdg.sa.deliveryservice.domain.assignment.events.OrderPickedUpEvent;
 import be.kdg.sa.deliveryservice.domain.assignment.state.AssignmentState;
 import be.kdg.sa.deliveryservice.domain.assignment.state.OpenState;
+import be.kdg.sa.deliveryservice.domain.courier.CourierId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
