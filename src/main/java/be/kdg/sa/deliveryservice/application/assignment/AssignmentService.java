@@ -5,7 +5,7 @@ import be.kdg.sa.deliveryservice.domain.DomainEventPublisher;
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentRepository;
-import be.kdg.sa.deliveryservice.domain.assignment.CourierId;
+import be.kdg.sa.deliveryservice.domain.courier.CourierId;
 import be.kdg.sa.deliveryservice.domain.exceptions.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,10 +1,7 @@
 package be.kdg.sa.deliveryservice.domain.assignment.state;
 
-import be.kdg.sa.deliveryservice.domain.Address;
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
-import be.kdg.sa.deliveryservice.domain.assignment.CourierId;
-
-import java.time.Instant;
+import be.kdg.sa.deliveryservice.domain.courier.CourierId;
 
 // State Design Pattern 😄
 

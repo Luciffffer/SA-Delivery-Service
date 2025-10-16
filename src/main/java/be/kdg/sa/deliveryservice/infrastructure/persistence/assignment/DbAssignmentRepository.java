@@ -3,7 +3,7 @@ package be.kdg.sa.deliveryservice.infrastructure.persistence.assignment;
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentRepository;
-import be.kdg.sa.deliveryservice.domain.assignment.CourierId;
+import be.kdg.sa.deliveryservice.domain.courier.CourierId;
 import be.kdg.sa.deliveryservice.infrastructure.persistence.assignment.jpa.JpaAssignmentEntity;
 import be.kdg.sa.deliveryservice.infrastructure.persistence.assignment.jpa.JpaAssignmentRepository;
 import org.slf4j.Logger;
