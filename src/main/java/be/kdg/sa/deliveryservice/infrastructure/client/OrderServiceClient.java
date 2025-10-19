@@ -13,7 +13,7 @@ import java.util.UUID;
 )
 public interface OrderServiceClient {
 
-    @GetMapping("/api/orders/{id}/customer")
+    @GetMapping("/api/orders/{id}")
     OrderCustomerInfoDto getCustomerInfoByOrderId(@PathVariable("id") UUID orderId);
 
 }

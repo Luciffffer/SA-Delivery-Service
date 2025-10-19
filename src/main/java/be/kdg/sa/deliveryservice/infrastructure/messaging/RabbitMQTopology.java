@@ -10,9 +10,7 @@ public class RabbitMQTopology {
     public static final String RESTAURANT_EXCHANGE_NAME = "restaurant.events";
     public static final String DELIVERY_EXCHANGE_NAME = "delivery.events";
 
-    public static final String DELIVERY_RESTAURANT_ORDER_ACCEPTED_QUEUE = "delivery.restaurant.accepted";
-    public static final String DELIVERY_RESTAURANT_ORDER_PREPARING_QUEUE = "delivery.restaurant.preparing";
-    public static final String DELIVERY_RESTAURANT_ORDER_READY_FOR_PICKUP_QUEUE = "delivery.restaurant.ready-for-pickup";
+    public static final String DELIVERY_RESTAURANT_QUEUE = "delivery.restaurant";
 
     // Exchanges
 
@@ -29,35 +27,25 @@ public class RabbitMQTopology {
     // Queues
 
     @Bean
-    Queue deliveryRestaurantOrderAcceptedQueue() {
-        return QueueBuilder.nonDurable(DELIVERY_RESTAURANT_ORDER_ACCEPTED_QUEUE).build();
-    }
-
-    @Bean
-    Queue deliveryRestaurantOrderPreparingQueue() {
-        return QueueBuilder.nonDurable(DELIVERY_RESTAURANT_ORDER_PREPARING_QUEUE).build();
-    }
-
-    @Bean
-    Queue deliveryRestaurantOrderReadyForPickupQueue() {
-        return QueueBuilder.nonDurable(DELIVERY_RESTAURANT_ORDER_READY_FOR_PICKUP_QUEUE).build();
+    Queue deliveryRestaurantQueue() {
+        return QueueBuilder.nonDurable(DELIVERY_RESTAURANT_QUEUE).build();
     }
 
     // Bindings
 
     @Bean
     Binding orderAcceptedBinding() {
-        return BindingBuilder.bind(deliveryRestaurantOrderAcceptedQueue()).to(restaurantExchange()).with("order.accepted");
+        return BindingBuilder.bind(deliveryRestaurantQueue()).to(restaurantExchange()).with("order.accepted");
     }
 
     @Bean
     Binding orderPreparingBinding() {
-        return BindingBuilder.bind(deliveryRestaurantOrderPreparingQueue()).to(restaurantExchange()).with("order.preparing");
+        return BindingBuilder.bind(deliveryRestaurantQueue()).to(restaurantExchange()).with("order.preparing");
     }
 
     @Bean
     Binding orderReadyForPickupBinding() {
-        return BindingBuilder.bind(deliveryRestaurantOrderReadyForPickupQueue()).to(restaurantExchange()).with("order.ready-for-pickup");
+        return BindingBuilder.bind(deliveryRestaurantQueue()).to(restaurantExchange()).with("order.ready-for-pickup");
     }
 
 }

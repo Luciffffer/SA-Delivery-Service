@@ -1,4 +1,4 @@
-package be.kdg.sa.deliveryservice.config;
+package be.kdg.sa.deliveryservice.infrastructure.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
