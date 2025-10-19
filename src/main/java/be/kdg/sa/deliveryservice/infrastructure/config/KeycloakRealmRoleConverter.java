@@ -1,4 +1,4 @@
-package be.kdg.sa.deliveryservice.config;
+package be.kdg.sa.deliveryservice.infrastructure.config;
 
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.core.GrantedAuthority;

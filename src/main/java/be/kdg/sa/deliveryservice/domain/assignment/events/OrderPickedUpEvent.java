@@ -5,6 +5,7 @@ import be.kdg.sa.deliveryservice.domain.DomainEvent;
 import java.util.UUID;
 
 public class OrderPickedUpEvent extends DomainEvent {
+    public static final String EVENT_TYPE = "OrderPickedUp";
     private final UUID orderId;
 
     public OrderPickedUpEvent(UUID orderId) {

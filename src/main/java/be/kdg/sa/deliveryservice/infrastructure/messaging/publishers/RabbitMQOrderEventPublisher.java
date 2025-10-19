@@ -10,12 +10,12 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 @Component
-public class OrderEventPublisher {
+public class RabbitMQOrderEventPublisher {
 
     private final RabbitTemplate rabbitTemplate;
-    private static final Logger logger = LoggerFactory.getLogger(OrderEventPublisher.class);
+    private static final Logger logger = LoggerFactory.getLogger(RabbitMQOrderEventPublisher.class);
 
-    public OrderEventPublisher(RabbitTemplate rabbitTemplate) {
+    public RabbitMQOrderEventPublisher(RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
     }
 
