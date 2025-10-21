@@ -1,6 +1,5 @@
 package be.kdg.sa.deliveryservice.application.assignment;
 
-import be.kdg.sa.deliveryservice.application.SecurityService;
 import be.kdg.sa.deliveryservice.domain.DomainEventPublisher;
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
@@ -20,16 +19,13 @@ public class AssignmentService {
 
     private final AssignmentRepository assignments;
     private final DomainEventPublisher domainEventPublisher;
-    private final SecurityService securityService;
     private final static Logger logger = LoggerFactory.getLogger(AssignmentService.class);
 
     public AssignmentService(
             AssignmentRepository assignments,
-            DomainEventPublisher domainEventPublisher, SecurityService securityService
-    ) {
+            DomainEventPublisher domainEventPublisher) {
         this.assignments = assignments;
         this.domainEventPublisher = domainEventPublisher;
-        this.securityService = securityService;
     }
 
     // Get
@@ -38,9 +34,7 @@ public class AssignmentService {
         return assignments.findAllOpenAssignments();
     }
 
-    public Assignment getActiveAssignment() {
-        CourierId courierId = new CourierId(securityService.getUserId());
-
+    public Assignment getActiveAssignmentForCourier(CourierId courierId) {
         return assignments.findActiveAssignmentForCourier(courierId)
                 .orElseThrow(() -> new NotFoundException("No active assignment found for courier with id " + courierId.value()));
     }
@@ -52,9 +46,7 @@ public class AssignmentService {
 
     // Update
 
-    public Assignment claim(AssignmentId id) {
-
-        CourierId courierId = new CourierId(securityService.getUserId());
+    public Assignment claim(AssignmentId id, CourierId courierId) {
 
         // Check if courier doesn't already have an active assignment
         if (assignments.existsActiveAssignmentForCourier(courierId)) {
@@ -69,27 +61,26 @@ public class AssignmentService {
         return assignment;
     }
 
-    public Assignment cancel() {
-        var assignment = getActiveAssignment();
+    public Assignment cancel(CourierId courierId) {
+        var assignment = getActiveAssignmentForCourier(courierId);
         assignment.cancel();
         assignments.save(assignment);
         return assignment;
     }
 
-    public Assignment pickup() {
-        var assignment = getActiveAssignment();
+    public Assignment pickup(CourierId courierId) {
+        var assignment = getActiveAssignmentForCourier(courierId);
         assignment.pickUpOrder();
         assignments.save(assignment);
         domainEventPublisher.publishEvents(assignment);
         return assignment;
     }
 
-    public Assignment deliver() {
-        var assignment = getActiveAssignment();
+    public Assignment deliver(CourierId courierId) {
+        var assignment = getActiveAssignmentForCourier(courierId);
         assignment.deliverOrder();
         assignments.save(assignment);
         domainEventPublisher.publishEvents(assignment);
         return assignment;
     }
-
 }

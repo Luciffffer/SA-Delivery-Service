@@ -1,6 +1,6 @@
 package be.kdg.sa.deliveryservice.application.payout;
 
-import be.kdg.sa.deliveryservice.application.SecurityService;
+import be.kdg.sa.deliveryservice.api.security.AuthenticatedUserProvider;
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
 import be.kdg.sa.deliveryservice.domain.courier.CourierId;
 import be.kdg.sa.deliveryservice.domain.payout.Payout;
@@ -18,26 +18,20 @@ import java.util.List;
 public class PayoutService {
     private final PayoutRepository payouts;
     private final PayoutPolicyFactory payoutPolicyFactory;
-    private final SecurityService securityService;
 
     public PayoutService(
             PayoutRepository payouts,
-            PayoutPolicyFactory payoutPolicyFactory,
-            SecurityService securityService
-    ) {
+            PayoutPolicyFactory payoutPolicyFactory) {
         this.payouts = payouts;
         this.payoutPolicyFactory = payoutPolicyFactory;
-        this.securityService = securityService;
     }
 
-    public List<Payout> getPayoutsForCurrentDriver(
-            LocalDate startDate,
-            LocalDate endDate
+    public List<Payout> getPayoutsForCurrentDriver(CourierId courierId,
+                                                   LocalDate startDate,
+                                                   LocalDate endDate
     ) {
         if (startDate == null || endDate == null) {
-            return payouts.findByCourierId(
-                    new CourierId(securityService.getUserId())
-            );
+            return payouts.findByCourierId(courierId);
         }
 
         if (startDate.isAfter(endDate)) {
@@ -48,7 +42,7 @@ public class PayoutService {
         Instant end = endDate.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant();
 
         return payouts.findByCourierIdAndDateRange(
-                new CourierId(securityService.getUserId()),
+                courierId,
                 start,
                 end
         );
