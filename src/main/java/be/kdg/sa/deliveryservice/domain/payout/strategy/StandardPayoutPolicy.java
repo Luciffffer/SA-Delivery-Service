@@ -1,15 +1,19 @@
 package be.kdg.sa.deliveryservice.domain.payout.strategy;
 
 import be.kdg.sa.deliveryservice.domain.Money;
+import be.kdg.sa.deliveryservice.infrastructure.config.StandardPayoutProperties;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
+@Component("standard")
 public class StandardPayoutPolicy implements PayoutPolicy {
 
-    private static final Money BASE_FEE = new Money(BigDecimal.valueOf(3.0));
-    private static final Money RATE_PER_MINUTE = new Money(BigDecimal.valueOf(0.3));
-    private static final int MINUTES_BILLABLE = 5;
-    private static final int MAXUTES_BILLABLE = 30;
+    private final StandardPayoutProperties properties;
+
+    public StandardPayoutPolicy(StandardPayoutProperties properties) {
+        this.properties = properties;
+    }
 
     @Override
     public Money calculate(PayoutContext context) {
@@ -18,9 +22,11 @@ public class StandardPayoutPolicy implements PayoutPolicy {
         if (context.duration().getSeconds() % 60 > 0) minutes++;
 
         // Apply min/max bounds
-        long billableMinutes = Math.max(MINUTES_BILLABLE, Math.min(minutes, MAXUTES_BILLABLE));
+        long billableMinutes = Math.max(properties.getMinBillableMinutes(),
+                Math.min(minutes, properties.getMaxBillableMinutes()));
 
-        return BASE_FEE.add(RATE_PER_MINUTE.multiply(BigDecimal.valueOf(billableMinutes)));
+        return new Money(properties.getBaseFee())
+                .add(new Money(properties.getRatePerMinute()).multiply(BigDecimal.valueOf(billableMinutes)));
     }
 
 }

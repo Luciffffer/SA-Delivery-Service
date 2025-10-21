@@ -45,6 +45,11 @@ public class AssignmentService {
                 .orElseThrow(() -> new NotFoundException("No active assignment found for courier with id " + courierId.value()));
     }
 
+    public Assignment getAssignment(AssignmentId assignmentId) {
+        return assignments.findById(assignmentId)
+                .orElseThrow(() -> new NotFoundException("Assignment with id " + assignmentId.value() + " not found"));
+    }
+
     // Update
 
     public Assignment claim(AssignmentId id) {
