@@ -51,3 +51,10 @@ resilience4j:
 
 order-service:
     url: http://localhost:8080
+
+payout:
+  standard:
+    base-fee: 3.0
+    rate-per-minute: 0.3
+    min-billable-minutes: 5
+    max-billable-minutes: 30
