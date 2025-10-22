@@ -2,8 +2,10 @@ package be.kdg.sa.deliveryservice.api.assignment;
 
 import be.kdg.sa.deliveryservice.api.assignment.dto.ClaimedAssignmentDto;
 import be.kdg.sa.deliveryservice.api.assignment.dto.OpenAssignmentDto;
+import be.kdg.sa.deliveryservice.api.security.AuthenticatedUserProvider;
 import be.kdg.sa.deliveryservice.application.assignment.AssignmentService;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
+import be.kdg.sa.deliveryservice.domain.courier.CourierId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -16,9 +18,11 @@ import java.util.UUID;
 public class AssignmentRestController {
 
     private final AssignmentService assignments;
+    private final AuthenticatedUserProvider authenticatedUserProvider;
 
-    public AssignmentRestController(final AssignmentService assignments) {
+    public AssignmentRestController(final AssignmentService assignments, AuthenticatedUserProvider authenticatedUserProvider) {
         this.assignments = assignments;
+        this.authenticatedUserProvider = authenticatedUserProvider;
     }
 
     @GetMapping("/open")
@@ -38,7 +42,7 @@ public class AssignmentRestController {
     ) {
         return ResponseEntity.ok(
                 ClaimedAssignmentDto.from(
-                        assignments.claim(new AssignmentId(id))
+                        assignments.claim(new AssignmentId(id), new CourierId(authenticatedUserProvider.getUserId()))
                 )
         );
     }
@@ -46,7 +50,7 @@ public class AssignmentRestController {
     @PostMapping("active/cancel")
     @PreAuthorize("hasRole('driver')")
     public ResponseEntity<Void> cancelAssignment() {
-        assignments.cancel();
+        assignments.cancel(new CourierId(authenticatedUserProvider.getUserId()));
         return ResponseEntity.noContent().build();
     }
 
@@ -55,7 +59,7 @@ public class AssignmentRestController {
     public ResponseEntity<ClaimedAssignmentDto> getActiveAssignment() {
         return ResponseEntity.ok(
                 ClaimedAssignmentDto.from(
-                        assignments.getActiveAssignment()
+                        assignments.getActiveAssignmentForCourier(new CourierId(authenticatedUserProvider.getUserId()))
                 )
         );
     }
@@ -64,9 +68,7 @@ public class AssignmentRestController {
     @PreAuthorize("hasRole('driver')")
     public ResponseEntity<ClaimedAssignmentDto> pickupOrder() {
         return ResponseEntity.ok(
-                ClaimedAssignmentDto.from(
-                        assignments.pickup()
-                )
+                ClaimedAssignmentDto.from(assignments.pickup(new CourierId(authenticatedUserProvider.getUserId())))
         );
     }
 
@@ -74,9 +76,7 @@ public class AssignmentRestController {
     @PreAuthorize("hasRole('driver')")
     public ResponseEntity<ClaimedAssignmentDto> deliverOrder() {
         return ResponseEntity.ok(
-                ClaimedAssignmentDto.from(
-                        assignments.deliver()
-                )
+                ClaimedAssignmentDto.from(assignments.deliver(new CourierId(authenticatedUserProvider.getUserId())))
         );
     }
 }

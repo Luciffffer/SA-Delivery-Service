@@ -1,4 +1,4 @@
-package be.kdg.sa.deliveryservice.application;
+package be.kdg.sa.deliveryservice.api.security;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import java.util.UUID;
 
 @Service
-public class SecurityService {
+public class AuthenticatedUserProvider {
 
     public UUID getUserId() {
         Jwt jwt = getJwt();
