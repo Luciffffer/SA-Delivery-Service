@@ -43,7 +43,7 @@ public class PayoutRestController {
     @GetMapping("/report")
     //TODO: @PreAuthorize("hasRole('admin')")
     public ResponseEntity<byte[]> getPayoutReportForAllDrivers(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-                                                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) throws FileNotFoundException {
+                                                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         byte[] report = payouts.generatePayoutReportForAllDrivers(startDate, endDate);
 
         return ResponseEntity.ok()

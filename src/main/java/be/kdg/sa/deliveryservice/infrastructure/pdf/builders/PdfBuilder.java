@@ -1,0 +1,80 @@
+package be.kdg.sa.deliveryservice.infrastructure.pdf.builders;
+
+import com.itextpdf.io.source.ByteArrayOutputStream;
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfWriter;
+import com.itextpdf.layout.Document;
+import com.itextpdf.layout.element.Paragraph;
+import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.properties.TextAlignment;
+
+
+public class PdfBuilder {
+    private final ByteArrayOutputStream byteArrayOutputStream;
+    private final PdfDocument pdfDocument;
+    private final Document document;
+
+
+    private PdfBuilder() {
+
+        byteArrayOutputStream = new ByteArrayOutputStream();
+        PdfWriter writer = new PdfWriter(byteArrayOutputStream);
+        this.pdfDocument = new PdfDocument(writer);
+        this.document = new Document(pdfDocument);
+
+    }
+
+    public static PdfBuilder create() {
+        return new PdfBuilder();
+    }
+
+    public PdfBuilder addTitle(String title) {
+        return addTitle(title, 20f);
+    }
+
+    public PdfBuilder addTitle(String title, float fontSize) {
+        Paragraph paragraph = new Paragraph(title)
+                .setFontSize(fontSize)
+                .setBold();
+        document.add(paragraph);
+        return this;
+    }
+
+    public PdfBuilder addSubtitle(String subtitle) {
+        return addTitle(subtitle, 16f);
+    }
+
+    public PdfBuilder addSubtitle(String subtitle, float fontSize) {
+        return addTitle(subtitle, fontSize);
+    }
+
+    public PdfBuilder addParagraph(String text) {
+        return addParagraph(text, 12f, TextAlignment.LEFT);
+    }
+
+    public PdfBuilder addParagraph(String text, float fontSize, TextAlignment alignment) {
+        document.add(new Paragraph(text))
+                .setFontSize(fontSize)
+                .setTextAlignment(alignment);
+        return this;
+    }
+
+    public PdfBuilder addTable(Table table) {
+        document.add(table);
+        return this;
+    }
+
+    public PdfBuilder addSpacing() {
+        return addSpacing(10f);
+    }
+
+    public PdfBuilder addSpacing(float height) {
+        document.add(new Paragraph("").setMarginTop(height));
+        return this;
+    }
+
+    public byte[] build() {
+        document.close();
+        return byteArrayOutputStream.toByteArray();
+    }
+}

@@ -8,25 +8,8 @@ client_id=delivery-service&client_secret=ddPjeHw9OJDK9hKPXVYeNq5Yf4oMLsTk&userna
  client.global.set("access_token", response.body.access_token)
 %}
 
-
-### List open assignments
-
-GET http://localhost:8082/api/assignments/open
-Authorization: Bearer {{access_token}}
-Accept: application/json
-
-> {%
-    client.global.set("assignmentId", response.body.id)
-%}
-
-
-### Accept assignment
-POST http://localhost:8082/api/assignments/dd677408-97b2-4261-a23a-cb73950db569/claim
-Authorization: Bearer {{access_token}}
-Accept: application/json
-
 ### Get pdf
 
-GET http://localhost:8082/api/payouts/report
+GET http://localhost:8082/api/payouts/report?startDate=2025-10-01&endDate=2025-10-27
 Authorization: Bearer {{access_token}}
 Accept: application/pdf

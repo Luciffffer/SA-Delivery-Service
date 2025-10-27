@@ -84,7 +84,7 @@ public class PayoutService {
         List<Payout> payouts = generateFakePayouts();
 
 
-        return payoutReportGenerator.generateReport(payouts);
+        return payoutReportGenerator.generateReport(payouts, startDate, endDate);
 
     }
 
