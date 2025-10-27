@@ -46,6 +46,11 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jmolecules.integrations:jmolecules-starter-test:0.29.0")
     testImplementation ("org.springframework.security:spring-security-test")
+
+
+    // PDF
+    implementation("com.itextpdf:kernel:7.2.5")
+    implementation("com.itextpdf:layout:7.2.5")
 }
 
 // Spring cloud BOM
