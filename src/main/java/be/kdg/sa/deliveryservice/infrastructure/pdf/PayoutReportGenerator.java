@@ -5,6 +5,8 @@ import be.kdg.sa.deliveryservice.domain.payout.Payout;
 import be.kdg.sa.deliveryservice.infrastructure.pdf.builders.PdfBuilder;
 import be.kdg.sa.deliveryservice.infrastructure.pdf.builders.PdfTableBuilder;
 import com.itextpdf.layout.element.Table;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -13,13 +15,20 @@ import java.util.List;
 @Component
 public class PayoutReportGenerator {
 
+    private static final Logger log = LoggerFactory.getLogger(PayoutReportGenerator.class);
+
     private static final float[] DETAIL_COLUMN_WIDTHS = {150F, 150F, 100F, 60F};
     private static final float[] SUMMARY_COLUMN_WIDTHS = {270F, 100F, 70F};
 
     public byte[] generateReport(List<Payout> payouts, LocalDate startDate, LocalDate endDate) {
+        log.info("Generating payout report from {} to {} with {} payouts", startDate, endDate, payouts.size());
 
-        return PdfBuilder.create()
-                .addTitle("Payout Report from " + startDate + " to " + endDate)
+        if (payouts.isEmpty()) {
+            log.warn("No payouts found for the specified period");
+        }
+
+        byte[] pdfBytes = PdfBuilder.create()
+                .addTitle((startDate == null && endDate == null) ? "Payout Report" : "Payout Report from " + startDate + " to " + endDate)
                 .addParagraph("This report provides an overview of all courier payouts within the specified period, including assignment IDs, amounts paid, and payment dates.")
                 .addSubtitle("Detailed Payouts")
                 .addSpacing()
@@ -29,6 +38,10 @@ public class PayoutReportGenerator {
                 .addSpacing()
                 .addTable(generateSummaryTable(payouts))
                 .build();
+
+        log.info("Finished generating payout report for {} payouts", payouts.size());
+
+        return pdfBytes;
     }
 
     private static Table generateDetailTable(final List<Payout> payouts) {

@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,4 +23,7 @@ public interface JpaPayoutRepository extends JpaRepository<JpaPayoutEntity, UUID
             Instant endDate
     );
 
+    // Find by paidAt between dates
+    @Query("SELECT p FROM JpaPayoutEntity p WHERE p.paidAt BETWEEN :start AND :end")
+    List<JpaPayoutEntity> findByPaidAtBetween(Instant start, Instant end);
 }

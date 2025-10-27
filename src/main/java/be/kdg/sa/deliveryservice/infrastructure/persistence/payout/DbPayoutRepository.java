@@ -65,6 +65,13 @@ public class DbPayoutRepository implements PayoutRepository {
                 .toList();
     }
 
+    @Override
+    public List<Payout> findByDateRange(Instant start, Instant end) {
+        return jpaPayoutRepository.findByPaidAtBetween(start, end).stream()
+                .map(JpaPayoutEntity::toDomain)
+                .toList();
+    }
+
     // INSERT / UPDATE
 
     @Override
