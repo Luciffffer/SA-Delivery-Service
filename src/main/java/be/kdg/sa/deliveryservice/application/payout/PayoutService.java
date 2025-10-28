@@ -1,12 +1,12 @@
 package be.kdg.sa.deliveryservice.application.payout;
 
-import be.kdg.sa.deliveryservice.api.security.AuthenticatedUserProvider;
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
 import be.kdg.sa.deliveryservice.domain.courier.CourierId;
 import be.kdg.sa.deliveryservice.domain.payout.Payout;
 import be.kdg.sa.deliveryservice.domain.payout.PayoutRepository;
 import be.kdg.sa.deliveryservice.domain.payout.strategy.PayoutContext;
 import be.kdg.sa.deliveryservice.domain.payout.strategy.PayoutPolicyFactory;
+import be.kdg.sa.deliveryservice.infrastructure.document.PdfPayoutReportGenerator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,12 +18,14 @@ import java.util.List;
 public class PayoutService {
     private final PayoutRepository payouts;
     private final PayoutPolicyFactory payoutPolicyFactory;
+    private final PayoutReportService payoutReportService;
 
     public PayoutService(
             PayoutRepository payouts,
-            PayoutPolicyFactory payoutPolicyFactory) {
+            PayoutPolicyFactory payoutPolicyFactory, PdfPayoutReportGenerator payoutReportService) {
         this.payouts = payouts;
         this.payoutPolicyFactory = payoutPolicyFactory;
+        this.payoutReportService = payoutReportService;
     }
 
     public List<Payout> getPayoutsForCurrentDriver(CourierId courierId,
@@ -48,6 +50,27 @@ public class PayoutService {
         );
     }
 
+    public List<Payout> getPayoutsForDateRange(
+            LocalDate startDate,
+            LocalDate endDate
+    ) {
+        if (startDate == null || endDate == null) {
+            return payouts.findAll();
+        }
+
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("Start date must be before end date");
+        }
+
+        Instant start = startDate.atStartOfDay(ZoneId.systemDefault()).toInstant();
+        Instant end = endDate.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant();
+
+        return payouts.findByDateRange(
+                start,
+                end
+        );
+    }
+
     public void pay(Assignment assignment) {
         var payoutPolicy = payoutPolicyFactory.getPolicy("standard");
 
@@ -64,5 +87,12 @@ public class PayoutService {
         );
 
         payouts.save(payout);
+    }
+
+    public byte[] generatePayoutReportForAllDrivers(LocalDate startDate, LocalDate endDate) {
+
+        List<Payout> payouts = getPayoutsForDateRange(startDate, endDate);
+
+        return payoutReportService.generateReport(payouts, startDate, endDate);
     }
 }
