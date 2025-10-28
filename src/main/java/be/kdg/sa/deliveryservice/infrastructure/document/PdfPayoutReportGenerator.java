@@ -31,7 +31,7 @@ public class PdfPayoutReportGenerator implements PayoutReportService {
         }
 
         byte[] pdfBytes = PdfBuilder.create()
-                .addTitle((startDate == null && endDate == null) ? "Payout Report" : "Payout Report from " + startDate + " to " + endDate)
+                .addTitle(createReportTitle(startDate, endDate))
                 .addParagraph("This report provides an overview of all courier payouts within the specified period, including assignment IDs, amounts paid, and payment dates.")
                 .addSubtitle("Detailed Payouts")
                 .addSpacing()
@@ -45,6 +45,18 @@ public class PdfPayoutReportGenerator implements PayoutReportService {
         log.info("Finished generating payout report for {} payouts", payouts.size());
 
         return pdfBytes;
+    }
+
+    private String createReportTitle(LocalDate startDate, LocalDate endDate) {
+        if (startDate == null && endDate == null) {
+            return "Payout Report";
+        } else if (startDate == null) {
+            return "Payout Report up to " + endDate;
+        } else if (endDate == null) {
+            return "Payout Report from " + startDate;
+        } else {
+            return "Payout Report from " + startDate + " to " + endDate;
+        }
     }
 
     private static Table generateDetailTable(final List<Payout> payouts) {
