@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 
-import java.io.FileNotFoundException;
 import java.time.LocalDate;
 
 @RestController
@@ -19,7 +18,6 @@ public class PayoutRestController {
 
     private final PayoutService payouts;
     private final AuthenticatedUserProvider authenticatedUserProvider;
-
 
     public PayoutRestController(final PayoutService payouts, final AuthenticatedUserProvider authenticatedUserProvider) {
         this.payouts = payouts;
@@ -41,7 +39,7 @@ public class PayoutRestController {
     }
 
     @GetMapping("/report")
-    //TODO: @PreAuthorize("hasRole('admin')")
+    @PreAuthorize("hasRole('admin')")
     public ResponseEntity<byte[]> getPayoutReportForAllDrivers(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
                                                                @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         byte[] report = payouts.generatePayoutReportForAllDrivers(startDate, endDate);

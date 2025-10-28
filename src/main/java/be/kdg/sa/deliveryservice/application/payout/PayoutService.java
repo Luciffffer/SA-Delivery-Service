@@ -6,7 +6,7 @@ import be.kdg.sa.deliveryservice.domain.payout.Payout;
 import be.kdg.sa.deliveryservice.domain.payout.PayoutRepository;
 import be.kdg.sa.deliveryservice.domain.payout.strategy.PayoutContext;
 import be.kdg.sa.deliveryservice.domain.payout.strategy.PayoutPolicyFactory;
-import be.kdg.sa.deliveryservice.infrastructure.document.PayoutReportGenerator;
+import be.kdg.sa.deliveryservice.infrastructure.document.PdfPayoutReportGenerator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +22,7 @@ public class PayoutService {
 
     public PayoutService(
             PayoutRepository payouts,
-            PayoutPolicyFactory payoutPolicyFactory, PayoutReportGenerator payoutReportService) {
+            PayoutPolicyFactory payoutPolicyFactory, PdfPayoutReportGenerator payoutReportService) {
         this.payouts = payouts;
         this.payoutPolicyFactory = payoutPolicyFactory;
         this.payoutReportService = payoutReportService;

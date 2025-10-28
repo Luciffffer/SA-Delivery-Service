@@ -1,6 +1,5 @@
-package be.kdg.sa.deliveryservice.infrastructure.document.pdf;
+package be.kdg.sa.deliveryservice.infrastructure.document.pdf.builder;
 
-import be.kdg.sa.deliveryservice.infrastructure.document.DocumentBuilder;
 import com.itextpdf.io.source.ByteArrayOutputStream;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
@@ -11,7 +10,7 @@ import com.itextpdf.layout.properties.TextAlignment;
 import org.springframework.stereotype.Component;
 
 @Component
-public class PdfBuilder implements DocumentBuilder {
+public class PdfBuilder {
     private final ByteArrayOutputStream byteArrayOutputStream;
     private final PdfDocument pdfDocument;
     private final Document document;
@@ -30,12 +29,10 @@ public class PdfBuilder implements DocumentBuilder {
         return new PdfBuilder();
     }
 
-    @Override
     public PdfBuilder addTitle(String title) {
         return addTitle(title, 20f);
     }
 
-    @Override
     public PdfBuilder addTitle(String title, float fontSize) {
         Paragraph paragraph = new Paragraph(title)
                 .setFontSize(fontSize)
@@ -44,22 +41,18 @@ public class PdfBuilder implements DocumentBuilder {
         return this;
     }
 
-    @Override
     public PdfBuilder addSubtitle(String subtitle) {
         return addTitle(subtitle, 16f);
     }
 
-    @Override
     public PdfBuilder addSubtitle(String subtitle, float fontSize) {
         return addTitle(subtitle, fontSize);
     }
 
-    @Override
     public PdfBuilder addParagraph(String text) {
         return addParagraph(text, 12f, TextAlignment.LEFT);
     }
 
-    @Override
     public PdfBuilder addParagraph(String text, float fontSize, TextAlignment alignment) {
         document.add(new Paragraph(text))
                 .setFontSize(fontSize)
@@ -67,12 +60,10 @@ public class PdfBuilder implements DocumentBuilder {
         return this;
     }
 
-    @Override
     public PdfBuilder addSpacing() {
         return addSpacing(10f);
     }
 
-    @Override
     public PdfBuilder addSpacing(float height) {
         document.add(new Paragraph("").setMarginTop(height));
         return this;
@@ -83,7 +74,6 @@ public class PdfBuilder implements DocumentBuilder {
         return this;
     }
 
-    @Override
     public byte[] build() {
         document.close();
         return byteArrayOutputStream.toByteArray();

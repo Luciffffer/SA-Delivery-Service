@@ -1,4 +1,4 @@
-package be.kdg.sa.deliveryservice.infrastructure.document.pdf;
+package be.kdg.sa.deliveryservice.infrastructure.document.pdf.builder;
 
 import be.kdg.sa.deliveryservice.domain.Money;
 import com.itextpdf.layout.properties.TextAlignment;

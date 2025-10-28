@@ -1,4 +1,4 @@
-package be.kdg.sa.deliveryservice.infrastructure.document.pdf;
+package be.kdg.sa.deliveryservice.infrastructure.document.pdf.builder;
 
 import com.itextpdf.kernel.colors.DeviceRgb;
 import com.itextpdf.layout.element.Cell;
@@ -9,7 +9,6 @@ import com.itextpdf.layout.properties.UnitValue;
 
 public class PdfTableBuilder {
     private Table table;
-
 
     private PdfTableBuilder() {
     }
