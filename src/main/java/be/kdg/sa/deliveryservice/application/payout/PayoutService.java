@@ -6,7 +6,7 @@ import be.kdg.sa.deliveryservice.domain.payout.Payout;
 import be.kdg.sa.deliveryservice.domain.payout.PayoutRepository;
 import be.kdg.sa.deliveryservice.domain.payout.strategy.PayoutContext;
 import be.kdg.sa.deliveryservice.domain.payout.strategy.PayoutPolicyFactory;
-import be.kdg.sa.deliveryservice.infrastructure.pdf.PayoutReportGenerator;
+import be.kdg.sa.deliveryservice.infrastructure.document.PayoutReportGenerator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,14 +18,14 @@ import java.util.List;
 public class PayoutService {
     private final PayoutRepository payouts;
     private final PayoutPolicyFactory payoutPolicyFactory;
-    private final PayoutReportGenerator payoutReportGenerator;
+    private final PayoutReportService payoutReportService;
 
     public PayoutService(
             PayoutRepository payouts,
-            PayoutPolicyFactory payoutPolicyFactory, PayoutReportGenerator payoutReportGenerator) {
+            PayoutPolicyFactory payoutPolicyFactory, PayoutReportGenerator payoutReportService) {
         this.payouts = payouts;
         this.payoutPolicyFactory = payoutPolicyFactory;
-        this.payoutReportGenerator = payoutReportGenerator;
+        this.payoutReportService = payoutReportService;
     }
 
     public List<Payout> getPayoutsForCurrentDriver(CourierId courierId,
@@ -93,6 +93,6 @@ public class PayoutService {
 
         List<Payout> payouts = getPayoutsForDateRange(startDate, endDate);
 
-        return payoutReportGenerator.generateReport(payouts, startDate, endDate);
+        return payoutReportService.generateReport(payouts, startDate, endDate);
     }
 }
