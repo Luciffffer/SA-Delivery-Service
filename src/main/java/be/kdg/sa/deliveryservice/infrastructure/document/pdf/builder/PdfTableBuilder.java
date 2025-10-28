@@ -39,7 +39,7 @@ public class PdfTableBuilder {
         return this;
     }
 
-    public PdfTableBuilder addHeader(String... headers) {
+    public PdfTableBuilder addHeaders(String... headers) {
         ensureTableInitialized();
         for (String header : headers) {
             this.table.addCell(new Cell()

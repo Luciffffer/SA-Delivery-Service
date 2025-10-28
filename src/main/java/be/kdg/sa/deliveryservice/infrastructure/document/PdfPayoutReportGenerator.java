@@ -63,7 +63,7 @@ public class PdfPayoutReportGenerator implements PayoutReportService {
 
         PdfTableBuilder tableBuilder = PdfTableBuilder.create()
                 .addColumns(150F, 150F, 100F, 60F)
-                .addHeader("Assignment ID", "Courier ID", "Paid at", "Amount");
+                .addHeaders("Assignment ID", "Courier ID", "Paid at", "Amount");
 
         payouts.forEach(payout -> tableBuilder.addRow(
                 PdfTableRowItem.text(payout.assignmentId().value().toString()),
@@ -79,7 +79,7 @@ public class PdfPayoutReportGenerator implements PayoutReportService {
 
         PdfTableBuilder tableBuilder = PdfTableBuilder.create()
                 .addColumns(270F, 100F, 70F)
-                .addHeader("Courier ID", "No of payouts", "Total amount");
+                .addHeaders("Courier ID", "No of payouts", "Total amount");
 
         Map<CourierId, List<Payout>> payoutsByCourier = payouts.stream()
                 .collect(Collectors.groupingBy(Payout::courierId));
