@@ -1,0 +1,37 @@
+stages:
+  - build
+  - test
+
+cache:
+  key: gradle-cache
+  paths:
+      - .gradle/
+      - build/
+
+build-job:
+  stage: build
+  image: gradle:8.5-jdk21
+  script:
+    - chmod +x gradlew
+    - echo "Building the project..."
+    - ./gradlew clean build --no-daemon
+  artifacts:
+    paths:
+      - build/libs/*.jar
+      - build/classes/java/test/
+    expire_in: 1 week
+
+test-job:
+  stage: test
+  image: gradle:8.5-jdk21
+  script:
+    - chmod +x gradlew
+    - echo "Running project tests..."
+    - ./gradlew test --no-daemon
+  dependencies:
+    - build-job
+  artifacts:
+    reports:
+      junit:
+        - build/test-results/test/*.xml
+    expire_in: 1 week
