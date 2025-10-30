@@ -8,7 +8,9 @@ import java.time.Instant;
 public class OpenState implements AssignmentState {
 
     @Override
-    public String name() { return "OPEN"; }
+    public String name() {
+        return "OPEN";
+    }
 
     @Override
     public void cancel(Assignment ctx) {
@@ -31,5 +33,4 @@ public class OpenState implements AssignmentState {
         ctx.setClaimedAt(Instant.now());
         ctx.setState(new ClaimedState());
     }
-
 }
