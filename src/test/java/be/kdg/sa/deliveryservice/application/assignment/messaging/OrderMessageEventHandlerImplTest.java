@@ -6,7 +6,6 @@ import be.kdg.sa.deliveryservice.domain.Address;
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
 import be.kdg.sa.deliveryservice.domain.assignment.AssignmentRepository;
-import be.kdg.sa.deliveryservice.domain.assignment.state.AssignmentState;
 import be.kdg.sa.deliveryservice.infrastructure.client.dto.OrderCustomerInfoDto;
 import be.kdg.sa.deliveryservice.infrastructure.messaging.events.OrderAcceptedMessagingEvent;
 import org.junit.jupiter.api.Assertions;
@@ -120,7 +119,7 @@ class OrderMessageEventHandlerImplTest {
         final AssignmentId assignmentId = AssignmentId.create();
         final OrderCustomerInfoDto customerInfoDto = new OrderCustomerInfoDto(
                 "Jef",
-                new AddressDto("Street 2", "City", "3333", "5678", "Belgium")
+                new AddressDto("Kerkstraat", "45", "Antwerp", "2000", "Belgium")
         );
 
         final OrderAcceptedMessagingEvent event = new OrderAcceptedMessagingEvent(
@@ -153,6 +152,11 @@ class OrderMessageEventHandlerImplTest {
         assertThat(argumentCaptor.getValue().getPickupAddress().postalCode()).isEqualTo("1000");
         assertThat(argumentCaptor.getValue().getPickupAddress().country()).isEqualTo("Belgium");
         assertThat(argumentCaptor.getValue().getCustomerName()).isEqualTo("Jef");
+        assertThat(argumentCaptor.getValue().getDropOffAddress().street()).isEqualTo("Kerkstraat");
+        assertThat(argumentCaptor.getValue().getDropOffAddress().number()).isEqualTo("45");
+        assertThat(argumentCaptor.getValue().getDropOffAddress().city()).isEqualTo("Antwerp");
+        assertThat(argumentCaptor.getValue().getDropOffAddress().postalCode()).isEqualTo("2000");
+        assertThat(argumentCaptor.getValue().getDropOffAddress().country()).isEqualTo("Belgium");
     }
 
     @Test
@@ -178,5 +182,4 @@ class OrderMessageEventHandlerImplTest {
 
         verify(assignments, never()).save(any());
     }
-
 }

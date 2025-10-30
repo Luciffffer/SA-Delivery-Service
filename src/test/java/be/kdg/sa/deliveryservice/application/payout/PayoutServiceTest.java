@@ -203,7 +203,6 @@ class PayoutServiceTest {
         AssignmentId assignmentId = new AssignmentId(UUID.randomUUID());
         CourierId courierId = new CourierId(UUID.randomUUID());
 
-        // Mock methods on the assignment
         given(assignment.getId()).willReturn(assignmentId);
         given(assignment.getCourierId()).willReturn(courierId);
 
@@ -212,7 +211,6 @@ class PayoutServiceTest {
         given(assignment.getReadyForPickUpAt()).willReturn(readyForPickUp);
         given(assignment.getDeliveredAt()).willReturn(deliveredAt);
 
-        // Mock payout policy
         given(payoutPolicyFactory.getPolicy("standard")).willReturn(payoutPolicy);
         given(payoutPolicy.calculate(any())).willReturn(new Money(BigDecimal.valueOf(50)));
 
@@ -232,7 +230,7 @@ class PayoutServiceTest {
     @Test
     void shouldThrowExceptionIfReadyForPickUpAtIsNull() {
         // Arrange
-        Assignment assignment = mock(Assignment.class);
+        final Assignment assignment = mock(Assignment.class);
         given(assignment.getReadyForPickUpAt()).willReturn(null);
         given(assignment.getDeliveredAt()).willReturn(Instant.now());
 
@@ -243,40 +241,35 @@ class PayoutServiceTest {
                 .isInstanceOf(NullPointerException.class);
     }
 
-    // Helper method to create test payouts
+    @Test
+    void shouldGeneratePayoutReportForAllDrivers() {
+        // Arrange
+        final LocalDate startDate = LocalDate.now().minusDays(7);
+        final LocalDate endDate = LocalDate.now();
+        List<Payout> payouts = List.of(
+                new Payout(new AssignmentId(UUID.randomUUID()), new CourierId(UUID.randomUUID()), new Money(BigDecimal.valueOf(100))),
+                new Payout(new AssignmentId(UUID.randomUUID()), new CourierId(UUID.randomUUID()), new Money(BigDecimal.valueOf(150)))
+        );
+
+        when(payoutRepository.findByDateRange(any(Instant.class), any(Instant.class))).thenReturn(payouts);
+
+        final byte[] dummyReport = new byte[]{1, 2, 3};
+        when(payoutReportService.generateReport(payouts, startDate, endDate)).thenReturn(dummyReport);
+
+        // Act
+        final byte[] result = sut.generatePayoutReportForAllDrivers(startDate, endDate);
+
+        // Assert
+        verify(payoutReportService).generateReport(payouts, startDate, endDate);
+        assertNotNull(result);
+        assertThat(result).isEqualTo(dummyReport);
+    }
+
     private Payout createPayout(CourierId courierId, BigDecimal amount) {
         return new Payout(
                 new AssignmentId(UUID.randomUUID()),
                 courierId,
                 new Money(amount)
         );
-    }
-
-    @Test
-    void shouldGeneratePayoutReportForAllDrivers() {
-        // Arrange
-        LocalDate startDate = LocalDate.now().minusDays(7);
-        LocalDate endDate = LocalDate.now();
-
-        // Prepare payouts that the repository will return
-        List<Payout> payouts = List.of(
-                new Payout(new AssignmentId(UUID.randomUUID()), new CourierId(UUID.randomUUID()), new Money(BigDecimal.valueOf(100))),
-                new Payout(new AssignmentId(UUID.randomUUID()), new CourierId(UUID.randomUUID()), new Money(BigDecimal.valueOf(150)))
-        );
-
-        // Mock repository to return these payouts when called for the date range
-        when(payoutRepository.findByDateRange(any(Instant.class), any(Instant.class))).thenReturn(payouts);
-
-        // Mock the payoutReportService to return a dummy byte array
-        byte[] dummyReport = new byte[]{1, 2, 3};
-        when(payoutReportService.generateReport(payouts, startDate, endDate)).thenReturn(dummyReport);
-
-        // Act
-        byte[] result = sut.generatePayoutReportForAllDrivers(startDate, endDate);
-
-        // Assert
-        verify(payoutReportService).generateReport(payouts, startDate, endDate);
-        assertNotNull(result);          // checks the result is not null
-        assertThat(result).isEqualTo(dummyReport);  // optional: ensure it's exactly what you expect
     }
 }

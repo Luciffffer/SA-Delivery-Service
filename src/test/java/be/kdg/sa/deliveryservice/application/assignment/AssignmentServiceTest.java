@@ -37,21 +37,9 @@ class AssignmentServiceTest {
         // Arrange
 
         final AssignmentId assignmentId = AssignmentId.create();
-        final Address pickupAddress = new Address("Street 1", "City", "2222", "1234", "Belgium");
-        final Address deliveryAddress = new Address("Street 2", "City", "3333", "5678", "Belgium");
-
-        final Assignment assignment1 = new Assignment(assignmentId,
-                "Test Restaurant",
-                pickupAddress,
-                "Jef",
-                deliveryAddress);
-
-        final Assignment assignment2 = new Assignment(AssignmentId.create(),
-                "Another Restaurant",
-                pickupAddress,
-                "Jan",
-                deliveryAddress);
-
+        final AssignmentId assignmentId2 = AssignmentId.create();
+        final Assignment assignment1 = createAssignment(assignmentId);
+        final Assignment assignment2 = createAssignment(assignmentId2);
 
         given(assignmentRepository.findAllOpenAssignments()).willReturn(List.of(assignment1, assignment2));
 
@@ -68,26 +56,18 @@ class AssignmentServiceTest {
     void shouldGetActiveAssignmentsForCourier() {
         // Arrange
         final CourierId courierId = new CourierId(UUID.randomUUID());
-
-        final AssignmentId assignmentId1 = AssignmentId.create();
-        final Address pickupAddress1 = new Address("Street 1", "City", "2222", "1234", "Belgium");
-        final Address deliveryAddress1 = new Address("Street 2", "City", "3333", "5678", "Belgium");
-
-        final Assignment assignment1 = new Assignment(assignmentId1,
-                "Test Restaurant",
-                pickupAddress1,
-                "Jef",
-                deliveryAddress1);
+        final AssignmentId assignmentId = AssignmentId.create();
+        final Assignment assignment = createAssignment(assignmentId);
 
 
-        given(assignmentRepository.findActiveAssignmentForCourier(courierId)).willReturn(Optional.of(assignment1));
+        given(assignmentRepository.findActiveAssignmentForCourier(courierId)).willReturn(Optional.of(assignment));
 
         // Act
         Assignment activeAssignmentForCourier = assignmentService.getActiveAssignmentForCourier(courierId);
 
         // Assert
         assertNotNull(activeAssignmentForCourier);
-        assertEquals(assignment1, activeAssignmentForCourier);
+        assertEquals(assignment, activeAssignmentForCourier);
     }
 
     @Test
@@ -105,14 +85,7 @@ class AssignmentServiceTest {
     void shouldGetAssignmentByAssignmentId() {
         // Arrange
         final AssignmentId assignmentId = AssignmentId.create();
-        final Address pickupAddress = new Address("Street 1", "City", "2222", "1234", "Belgium");
-        final Address deliveryAddress = new Address("Street 2", "City", "3333", "5678", "Belgium");
-
-        final Assignment assignment = new Assignment(assignmentId,
-                "Test Restaurant",
-                pickupAddress,
-                "Jef",
-                deliveryAddress);
+        final Assignment assignment = createAssignment(assignmentId);
 
         given(assignmentRepository.findById(assignmentId)).willReturn(Optional.of(assignment));
 
@@ -140,14 +113,8 @@ class AssignmentServiceTest {
         // Arrange
         final AssignmentId assignmentId = AssignmentId.create();
         final CourierId courierId = new CourierId(UUID.randomUUID());
-        final Address pickupAddress = new Address("Street 1", "City", "2222", "1234", "Belgium");
-        final Address deliveryAddress = new Address("Street 2", "City", "3333", "5678", "Belgium");
 
-        final Assignment assignment = new Assignment(assignmentId,
-                "Test Restaurant",
-                pickupAddress,
-                "Jef",
-                deliveryAddress);
+        final Assignment assignment = createAssignment(assignmentId);
 
         given(assignmentRepository.findById(assignmentId)).willReturn(Optional.of(assignment));
 
@@ -165,7 +132,6 @@ class AssignmentServiceTest {
         final AssignmentId assignmentIdToClaim = AssignmentId.create();
         final CourierId courierId = new CourierId(UUID.randomUUID());
 
-        // Mock the repository methods
         given(assignmentRepository.existsActiveAssignmentForCourier(courierId)).willReturn(true);
 
         // Act & Assert
@@ -176,22 +142,12 @@ class AssignmentServiceTest {
     void shouldCancelAssignment() {
         // Arrange
         final AssignmentId assignmentId = AssignmentId.create();
+        final Assignment assignment = createAssignment(assignmentId);
         final CourierId courierId = new CourierId(UUID.randomUUID());
-        final Address pickupAddress = new Address("Street 1", "City", "2222", "1234", "Belgium");
-        final Address deliveryAddress = new Address("Street 2", "City", "3333", "5678", "Belgium");
 
-        final Assignment assignment = new Assignment(
-                assignmentId,
-                "Test Restaurant",
-                pickupAddress,
-                "Jef",
-                deliveryAddress
-        );
 
-        // Simulate the courier having already claimed it
         assignment.claim(courierId);
 
-        // Stub the repository method that the service actually uses
         given(assignmentRepository.findActiveAssignmentForCourier(courierId))
                 .willReturn(Optional.of(assignment));
 
@@ -208,7 +164,6 @@ class AssignmentServiceTest {
         // Arrange
         final CourierId courierId = new CourierId(UUID.randomUUID());
 
-        // Mock the repository method to return empty
         given(assignmentRepository.findActiveAssignmentForCourier(courierId))
                 .willReturn(Optional.empty());
 
@@ -219,18 +174,10 @@ class AssignmentServiceTest {
     @Test
     void shouldPickUpOrder() {
         // Arrange
-        final AssignmentId assignmentId = AssignmentId.create();
         final CourierId courierId = new CourierId(UUID.randomUUID());
-        final Address pickupAddress = new Address("Street 1", "City", "2222", "1234", "Belgium");
-        final Address deliveryAddress = new Address("Street 2", "City", "3333", "5678", "Belgium");
+        final AssignmentId assignmentId = AssignmentId.create();
+        final Assignment assignment = createAssignment(assignmentId);
 
-        final Assignment assignment = new Assignment(assignmentId,
-                "Test Restaurant",
-                pickupAddress,
-                "Jef",
-                deliveryAddress);
-
-        // Simulate the courier having already claimed it
         assignment.claim(courierId);
         assignment.markPreparing();
         assignment.markReadyForPickup();
@@ -249,10 +196,9 @@ class AssignmentServiceTest {
     void shouldThrowWhenPickingUpWithoutActiveAssignment() {
         // Arrange
         final CourierId courierId = new CourierId(UUID.randomUUID());
-
-        // Mock the repository method to return empty
         given(assignmentRepository.findActiveAssignmentForCourier(courierId))
                 .willReturn(Optional.empty());
+
 
         // Act & Assert
         assertThrows(NotFoundException.class, () -> assignmentService.pickup(courierId));
@@ -261,18 +207,10 @@ class AssignmentServiceTest {
     @Test
     void shouldDeliverOrder() {
         // Arrange
-        final AssignmentId assignmentId = AssignmentId.create();
         final CourierId courierId = new CourierId(UUID.randomUUID());
-        final Address pickupAddress = new Address("Street 1", "City", "2222", "1234", "Belgium");
-        final Address deliveryAddress = new Address("Street 2", "City", "3333", "5678", "Belgium");
+        final AssignmentId assignmentId = AssignmentId.create();
+        final Assignment assignment = createAssignment(assignmentId);
 
-        final Assignment assignment = new Assignment(assignmentId,
-                "Test Restaurant",
-                pickupAddress,
-                "Jef",
-                deliveryAddress);
-
-        // Simulate the courier having already claimed and picked it up
         assignment.claim(courierId);
         assignment.markPreparing();
         assignment.markReadyForPickup();
@@ -293,12 +231,22 @@ class AssignmentServiceTest {
         // Arrange
         final CourierId courierId = new CourierId(UUID.randomUUID());
 
-        // Mock the repository method to return empty
         given(assignmentRepository.findActiveAssignmentForCourier(courierId))
                 .willReturn(Optional.empty());
-        
+
         // Act & Assert
 
         assertThrows(NotFoundException.class, () -> assignmentService.deliver(courierId));
+    }
+
+    private Assignment createAssignment(final AssignmentId assignmentId) {
+        final Address pickupAddress = new Address("Street 1", "City", "2222", "1234", "Belgium");
+        final Address deliveryAddress = new Address("Street 2", "City", "3333", "5678", "Belgium");
+
+        return new Assignment(assignmentId,
+                "Test Restaurant",
+                pickupAddress,
+                "Jef",
+                deliveryAddress);
     }
 }

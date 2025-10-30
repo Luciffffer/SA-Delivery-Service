@@ -326,9 +326,6 @@ class AssignmentTest {
         }, "Should throw IllegalStateException when trying to claim an assignment that has been delivered");
     }
 
-
-    // extra tests
-
     @Test
     void shouldMarkAssignmentAsPreparing() {
         // Arrange
