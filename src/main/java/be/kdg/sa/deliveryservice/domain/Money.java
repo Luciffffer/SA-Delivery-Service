@@ -25,5 +25,4 @@ public record Money(BigDecimal amount) {
         }
         return new Money(amount.multiply(factor));
     }
-
 }

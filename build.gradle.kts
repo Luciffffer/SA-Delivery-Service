@@ -48,6 +48,7 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jmolecules.integrations:jmolecules-starter-test:0.29.0")
     testImplementation("org.springframework.security:spring-security-test")
+    testImplementation("com.h2database:h2")
 
 }
 

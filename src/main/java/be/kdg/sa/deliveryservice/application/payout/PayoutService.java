@@ -1,6 +1,7 @@
 package be.kdg.sa.deliveryservice.application.payout;
 
 import be.kdg.sa.deliveryservice.domain.assignment.Assignment;
+import be.kdg.sa.deliveryservice.domain.assignment.AssignmentId;
 import be.kdg.sa.deliveryservice.domain.courier.CourierId;
 import be.kdg.sa.deliveryservice.domain.payout.Payout;
 import be.kdg.sa.deliveryservice.domain.payout.PayoutRepository;
@@ -10,8 +11,10 @@ import be.kdg.sa.deliveryservice.infrastructure.document.PdfPayoutReportGenerato
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.*;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -22,7 +25,7 @@ public class PayoutService {
 
     public PayoutService(
             PayoutRepository payouts,
-            PayoutPolicyFactory payoutPolicyFactory, PdfPayoutReportGenerator payoutReportService) {
+            PayoutPolicyFactory payoutPolicyFactory, PayoutReportService payoutReportService) {
         this.payouts = payouts;
         this.payoutPolicyFactory = payoutPolicyFactory;
         this.payoutReportService = payoutReportService;
