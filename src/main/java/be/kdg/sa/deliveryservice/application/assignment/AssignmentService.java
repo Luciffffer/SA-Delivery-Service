@@ -32,7 +32,7 @@ public class AssignmentService {
 
     public List<Assignment> getAllOpenAssignments() {
         log.debug("Fetching all open assignments");
-        var openAssignments = assignments.findAll();
+        var openAssignments = assignments.findAllOpenAssignments();
         log.info("Fetched {} open assignments", openAssignments.size());
         return openAssignments;
     }
