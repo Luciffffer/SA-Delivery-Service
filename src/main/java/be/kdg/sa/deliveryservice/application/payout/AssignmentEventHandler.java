@@ -9,8 +9,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
-
 @Component
 public class AssignmentEventHandler {
     private final AssignmentService assignments;
@@ -25,7 +23,7 @@ public class AssignmentEventHandler {
 
     @EventListener
     public void handleOrderDelivered(OrderDeliveredEvent event) {
-        logger.info("OrderDeliveredEvent received. Creating payout for assignment with id: {}", event.getOrderId());
+        logger.debug("OrderDeliveredEvent received. Creating payout for assignment with id: {}", event.getOrderId());
         try {
             var assignment = assignments.getAssignment(new AssignmentId(event.getOrderId()));
             payouts.pay(assignment);
@@ -33,5 +31,6 @@ public class AssignmentEventHandler {
             // if the assignment is not found, we do nothing
             logger.warn("Assignment not found for id: {}", event.getOrderId());
         }
+        logger.info("Payout created for assignment with id: {}", event.getOrderId());
     }
 }

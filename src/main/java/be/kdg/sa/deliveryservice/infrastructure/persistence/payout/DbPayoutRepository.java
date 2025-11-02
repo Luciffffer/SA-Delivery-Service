@@ -30,52 +30,80 @@ public class DbPayoutRepository implements PayoutRepository {
 
     @Override
     public Optional<Payout> findById(PayoutId payoutId) {
-        return jpaPayoutRepository.findById(payoutId.value())
-                .map(JpaPayoutEntity::toDomain);
+        logger.debug("Retrieving Payout with id: {}", payoutId.value());
+        try {
+            return jpaPayoutRepository.findById(payoutId.value())
+                    .map(JpaPayoutEntity::toDomain);
+        } catch (Exception e) {
+            logger.error("Error retrieving Payout with id: {}", payoutId.value(), e);
+            throw e;
+        }
     }
 
     @Override
     public List<Payout> findAll() {
-        return jpaPayoutRepository.findAll().stream()
-                .map(JpaPayoutEntity::toDomain)
-                .toList();
+        logger.debug("Retrieving all Payouts");
+        try {
+            return jpaPayoutRepository.findAll()
+                    .stream()
+                    .map(JpaPayoutEntity::toDomain)
+                    .toList();
+        } catch (Exception e) {
+            logger.error("Error retrieving all Payouts", e);
+            throw e;
+        }
     }
 
     @Override
     public List<Payout> findByCourierId(CourierId courierId) {
-        return jpaPayoutRepository.findByCourierId(courierId.value()).stream()
-                .map(JpaPayoutEntity::toDomain)
-                .toList();
+        logger.debug("Retrieving Payouts for courier id: {}", courierId.value());
+        try {
+            return jpaPayoutRepository.findByCourierId(courierId.value())
+                    .stream()
+                    .map(JpaPayoutEntity::toDomain)
+                    .toList();
+        } catch (Exception e) {
+            logger.error("Error retrieving Payouts for courier id: {}", courierId.value(), e);
+            throw e;
+        }
     }
 
     @Override
     public List<Payout> findByCourierIdAndDateRange(
             CourierId courierId,
             Instant startDate,
-            Instant endDate
-    ) {
-        return jpaPayoutRepository
-                .findByCourierIdAndPaidAtBetween(
-                        courierId.value(),
-                        startDate,
-                        endDate
-                )
-                .stream()
-                .map(JpaPayoutEntity::toDomain)
-                .toList();
+            Instant endDate) {
+        logger.debug("Retrieving Payouts for courier id: {} between {} and {}", courierId.value(), startDate, endDate);
+        try {
+            return jpaPayoutRepository.findByCourierIdAndPaidAtBetween(courierId.value(), startDate, endDate)
+                    .stream()
+                    .map(JpaPayoutEntity::toDomain)
+                    .toList();
+        } catch (Exception e) {
+            logger.error("Error retrieving Payouts for courier id: {} between {} and {}", courierId.value(), startDate, endDate, e);
+            throw e;
+        }
     }
 
     @Override
     public List<Payout> findByDateRange(Instant start, Instant end) {
-        return jpaPayoutRepository.findByPaidAtBetween(start, end).stream()
-                .map(JpaPayoutEntity::toDomain)
-                .toList();
+        try {
+            logger.debug("Retrieving Payouts between {} and {}", start, end);
+            return jpaPayoutRepository.findByPaidAtBetween(start, end)
+                    .stream()
+                    .map(JpaPayoutEntity::toDomain)
+                    .toList();
+        } catch (Exception e) {
+            logger.error("Error retrieving Payouts between {} and {}", start, end, e);
+            throw e;
+        }
     }
 
     // INSERT / UPDATE
 
     @Override
     public void save(Payout payout) {
+        logger.debug("Saving Payout {}", payout);
         try {
             jpaPayoutRepository.save(JpaPayoutEntity.fromDomain(payout));
             logger.info("saved payout with id {}.", payout.id().value());
@@ -88,6 +116,7 @@ public class DbPayoutRepository implements PayoutRepository {
 
     @Override
     public void delete(Payout payout) {
+        logger.debug("Deleting Payout {}", payout);
         try {
             jpaPayoutRepository.delete(JpaPayoutEntity.fromDomain(payout));
             logger.info("deleted payout with id {}.", payout.id().value());

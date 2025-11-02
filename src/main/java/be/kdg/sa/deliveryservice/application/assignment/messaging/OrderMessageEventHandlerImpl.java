@@ -12,9 +12,10 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class OrderMessageEventHandlerImpl implements OrderMessageEventHandler {
-    private final static Logger log = LoggerFactory.getLogger(OrderMessageEventHandlerImpl.class);
     private final AssignmentRepository assignments;
     private final OrderServiceFacade orders;
+    private final static Logger log = LoggerFactory.getLogger(OrderMessageEventHandlerImpl.class);
+
 
     public OrderMessageEventHandlerImpl(
             final AssignmentRepository assignments,
@@ -26,24 +27,34 @@ public class OrderMessageEventHandlerImpl implements OrderMessageEventHandler {
 
     @Override
     public void handleOrderPreparing(AssignmentId id) {
-        var assignment = assignments.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Assignment with id " + id.value() + " not found"));
-
+        log.debug(("Handling order preparing for assignment id: {}"), id);
+        var assignment = findAssignmentById(id);
         assignment.markPreparing();
         assignments.save(assignment);
+        log.info("Assignment with id {} marked as preparing", id);
+    }
+
+    private Assignment findAssignmentById(AssignmentId id) {
+        return assignments.findById(id)
+                .orElseThrow(() -> {
+                    log.warn("Assignment with id {} not found", id);
+                    return new IllegalStateException("Assignment with id " + id.value() + " not found");
+                });
     }
 
     @Override
     public void handleOrderReadyForPickup(AssignmentId id) {
-        var assignment = assignments.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Assignment with id " + id.value() + " not found"));
+        log.debug(("Handling order pickup for assignment id: {}"), id);
+        var assignment = findAssignmentById(id);
 
         assignment.markReadyForPickup();
         assignments.save(assignment);
+        log.info("Assignment with id {} marked as ready for pickup", id);
     }
 
     @Override
     public void handleOrderAccepted(OrderAcceptedMessagingEvent event) {
+        log.debug("Handling order accepted event for order id: {}", event.getOrderId());
         // Attempt to retrieve customer info from the Order Service
         // If this fails, the event will be requeued at the front of the queue
         // This will trigger retries until the Order Service is available again
@@ -73,5 +84,6 @@ public class OrderMessageEventHandlerImpl implements OrderMessageEventHandler {
 
         // Save the assignment
         assignments.save(assignment);
+        log.info("Created new assignment for order id: {}", event.getOrderId());
     }
 }
